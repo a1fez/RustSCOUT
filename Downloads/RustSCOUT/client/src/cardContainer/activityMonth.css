@@ -1,0 +1,204 @@
+/* Активность за 30 дней — в стиле вкладки «Активность» модалки */
+.activityMonth {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.amStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.amStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  background: #121215;
+}
+
+.amStatLabel {
+  font-size: 10.5px;
+  color: #71717a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.amStatValue {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: #e4e4e7;
+  white-space: nowrap;
+}
+
+.amStatValue small {
+  font-size: 11px;
+  font-weight: 500;
+  color: #71717a;
+}
+
+.amBlock {
+  padding: 10px 12px 8px;
+  border: 1px solid #1f1f22;
+  border-radius: 10px;
+  background: #0e0e10;
+}
+
+.amBlockHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #a1a1aa;
+}
+
+.amAxisNote {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #52525b;
+}
+
+/* Календарь месяца: недели строками, пн…вс колонками. Цвета — lvl0..lvl4 из activityHeatmap.css */
+.amCal {
+  display: grid;
+  grid-template-columns: 34px repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  user-select: none;
+}
+
+.amCalWeekday {
+  padding-bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-align: center;
+  color: #71717a;
+}
+
+.amCalWeekday.isWeekend {
+  color: #a1a1aa;
+}
+
+.amWeekBtn {
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #52525b;
+  cursor: pointer;
+  transition: color 0.12s ease, background 0.12s ease;
+}
+
+.amWeekBtn:hover {
+  background: #18181b;
+  color: #e4e4e7;
+}
+
+.amCell {
+  position: relative;
+  height: 25px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.amCell.isBlank {
+  background: transparent;
+  cursor: default;
+}
+
+.amCell:not(.isBlank):hover {
+  border-color: #52525b;
+}
+
+.amCellNum {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.amCell.lvl0 .amCellNum {
+  color: #52525b;
+}
+
+/* Выбранный период — светлая рамка; начало/конец чуть ярче */
+.amCell.isSelected {
+  border-color: rgba(244, 244, 245, 0.55);
+}
+
+.amCell.isStart,
+.amCell.isEnd {
+  border-color: #f4f4f5;
+  box-shadow: 0 0 0 1px rgba(244, 244, 245, 0.25);
+}
+
+.amCell.isToday::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f4f4f5;
+}
+
+.amCalFooter {
+  margin-top: 8px;
+}
+
+/* Переключатель 7 / 30 дней */
+.activityRange {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  margin-bottom: 12px;
+  padding: 3px;
+  border: 1px solid #27272a;
+  border-radius: 9px;
+  background: #0e0e10;
+}
+
+.activityRange button {
+  height: 26px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #8f8f95;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.activityRange button.isActive {
+  background: #18181b;
+  color: #f5f5f4;
+}
+
+@media (max-width: 600px) {
+  .amStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

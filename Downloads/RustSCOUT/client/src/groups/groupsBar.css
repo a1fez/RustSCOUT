@@ -1,0 +1,255 @@
+/* ==========================================================
+   Папки — верхняя полоса общего блока «папки + карточки».
+   .cardZone даёт общий фон/скругление и ширину, поэтому полоса
+   папок всегда ровно по ширине зоны игроков и не «растягивается».
+   ========================================================== */
+
+.cardZone {
+  width: 100%;
+  max-width: 1200px;
+  border-radius: 12px;
+  background: #1a1a1a28;
+}
+
+/* Внутри зоны сетка карточек прозрачная — фон уже у .cardZone */
+.cardZone .cardContainer {
+  background: transparent;
+  border-radius: 0;
+}
+
+.groupsBar {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 0;
+  font-family: var(--font-mono);
+}
+
+.groupsChips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.groupsChips::-webkit-scrollbar {
+  display: none;
+}
+
+.groupChip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #8f8f95;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.groupChip:hover {
+  background: #141416;
+  color: #e4e4e7;
+}
+
+.groupChip.isActive {
+  background: #18181b;
+  border-color: #27272a;
+  color: #f5f5f4;
+}
+
+.groupChipCount {
+  font-size: 0.66rem;
+  color: #6b6b70;
+}
+
+.groupChip.isActive .groupChipCount {
+  color: #a1a1aa;
+}
+
+.groupDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--folder-color);
+}
+
+.groupChipAdd {
+  color: #6b6b70;
+}
+
+.groupChipAdd:hover {
+  color: #3fcf73;
+}
+
+/* Инлайн-ввод названия */
+.groupInline {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0 3px 0 10px;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  background: #111113;
+}
+
+.groupInline:focus-within {
+  border-color: #2d6b45;
+}
+
+.groupInline input {
+  width: 140px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f5f5f4;
+  font-size: 0.76rem;
+}
+
+.groupInline button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #8f8f95;
+  cursor: pointer;
+}
+
+.groupInline button:hover:not(:disabled) {
+  color: #3fcf73;
+  background: #18181b;
+}
+
+.groupInline button:disabled {
+  opacity: 0.35;
+}
+
+/* Строка выбранной папки — часть той же полосы, без отдельной рамки и цветной кромки */
+.groupDetails {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 10px;
+  padding: 10px 0 2px;
+  border-top: 1px solid #1c1c1f;
+}
+
+.groupDetailsInfo {
+  font-size: 0.74rem;
+  color: #8f8f95;
+}
+
+.groupColors {
+  display: flex;
+  gap: 6px;
+}
+
+.groupColor {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0.4;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.groupColor:hover {
+  opacity: 0.8;
+}
+
+.groupColor.isOn {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+.groupActions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.groupAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #8f8f95;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.groupAction:hover:not(:disabled) {
+  background: #18181b;
+  color: #f5f5f4;
+}
+
+.groupAction.isPrimary {
+  color: #3fcf73;
+}
+
+.groupAction.isDanger:hover {
+  color: #f87171;
+}
+
+.groupAction:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Состояние синхронизации папок с аккаунтом */
+.groupSync {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: 0.66rem;
+  color: #52525b;
+  white-space: nowrap;
+}
+
+.groupSync.isError {
+  color: #f87171;
+}
+
+/* Метки папок на карточке */
+.cardFolders {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  display: flex;
+  gap: 3px;
+}
+
+.cardFolders span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.cardFolderEmpty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 18px 4px;
+  font-size: 0.82rem;
+  color: #71717a;
+}

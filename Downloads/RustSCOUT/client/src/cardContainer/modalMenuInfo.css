@@ -1,0 +1,868 @@
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  /* Модалка держится ближе к верху (примерно на ~100px выше центра),
+     а не по вертикальному центру — при этом на узких экранах остаётся отступ. */
+  padding: calc(clamp(24px, 8vh, 110px) + 50px) 24px 40px;
+  z-index: 1000;
+}
+
+.modalMenu {
+  position: relative;
+  background: #0b0b0d;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 880px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  color: #ffffff;
+  box-sizing: border-box;
+  border: 1px solid #27272a;
+  margin: 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  /* Фиксированная высота карточки: и вкладки, и «СОБЫТИЯ ИГРОКА» живут внутри неё
+     и скроллятся сами, не растягивая модалку. На низких экранах оверлей скроллится. */
+  height: min(600px, calc(100vh - 200px));
+}
+.modalMenu::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: -4px;
+  right: -4px;
+  border-radius: 16px; /* чуть больше радиуса родителя, чтобы скругления совпадали */
+  background: #18181b;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Левая колонка — вся информация об игроке */
+.modalBody {
+  flex: 1 1 460px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ОБЗОР и АКТИВНОСТЬ: модалка не жёстко 600px, а растягивается под содержимое —
+   иначе на низких экранах кнопки ОБЗОРА вылезали за карточку, а графики АКТИВНОСТИ
+   не влезали. Листается весь оверлей. СЕРВЕРА/НИКНЕЙМЫ остаются фиксированными
+   со скроллом внутри, чтобы длинный список ников не раздувал модалку. */
+.modalMenu:has(.battleMetricsInfo, .activityPane) {
+  height: auto;
+  min-height: min(600px, calc(100vh - 200px));
+}
+
+/* Журнал справа подстраивается под высоту левой колонки и скроллится внутри,
+   а не растягивает модалку. В режиме «колонкой» (≤840px) у него своя высота. */
+@media (min-width: 841px) {
+  .modalMenu:has(.battleMetricsInfo, .activityPane) .modalJournalPane {
+    contain: size;
+  }
+}
+
+/* Правая колонка — отслеживание этого игрока */
+.modalJournalPane {
+  flex: 0 0 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modalJournalPane .journal.inModal {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.modalTrackStatus {
+  flex-shrink: 0;
+  background: #121215;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.modalTrackStatus.isTracking {
+  border-color: #22c55e44;
+  background: #10160f;
+}
+
+.modalTrackStatusRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modalTrackStatusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.modalTrackStatusLabel {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #e4e4e7;
+}
+
+.modalTrackStatusHint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #a1a1aa;
+}
+
+/* Заголовок над списком серверов во вкладке СЕРВЕРА */
+.serversPane {
+  gap: 0;
+}
+
+.serversTabHeading {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #22c55e;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.serversPane .tabContentList {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 840px) {
+  .modalMenu {
+    flex-direction: column;
+    max-width: 460px;
+    height: auto; /* колонкой обе части не влезут в фикс. высоту — пусть тянется, оверлей скроллит */
+  }
+  .modalJournalPane {
+    flex-basis: auto;
+    width: 100%;
+  }
+  .modalJournalPane .journal.inModal {
+    height: 340px;
+    flex: none;
+  }
+}
+
+/* Телефон: меньше отступов у оверлея/модалки, действия — в столбик */
+@media (max-width: 520px) {
+  .modalOverlay {
+    padding: 72px 10px 24px;
+  }
+
+  .modalMenu {
+    padding: 18px 16px;
+    gap: 16px;
+    border-radius: 12px;
+  }
+
+  .steamInfo {
+    gap: 12px;
+  }
+
+  .playerImg {
+    width: 54px;
+    height: 54px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions .actionBtn,
+  .actions .deleteCard {
+    width: 100%;
+  }
+
+  .modalJournalPane .journal.inModal {
+    height: 280px;
+  }
+
+  .tabContentWrapper {
+    min-height: 260px;
+  }
+}
+
+.exitButton {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #121215;
+  border: 1px solid #27272a;
+  border-radius: 6px;
+  color: #a1a1aa;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  z-index: 2;
+}
+
+.exitButton:hover {
+  background: #27272a;
+  color: #ffffff;
+}
+
+.steamInfo {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.playerImg {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #18181b;
+  flex-shrink: 0;
+}
+
+.playerImg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.playerDetails {
+  flex: 1;
+  min-width: 0;
+}
+
+.playerName {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusContainer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.statusLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: #a1a1aa;
+  letter-spacing: 0.5px;
+}
+
+.playerSteamId {
+  display: inline-flex;
+  align-items: center;
+  background: #121215;
+  border: 1px solid #27272a;
+  border-radius: 6px;
+  padding: 3px 8px;
+  gap: 6px;
+}
+
+.playerSteamId code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #d4d4d8;
+}
+
+.copyBtn {
+  background: transparent;
+  border: none;
+  color: #a1a1aa;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.copyBtn:hover {
+  color: #ffffff;
+}
+
+.copySuccess {
+  font-size: 11px;
+  color: #22c55e;
+}
+
+.currentServerBanner {
+  background: #121215;
+  border: 1px solid #27272a;
+  border-left: 3px solid #22c55e;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+}
+
+.bannerLabel {
+  font-size: 10px;
+  font-weight: 700;
+  color: #22c55e;
+  margin: 0 0 2px 0;
+  letter-spacing: 0.5px;
+}
+
+.bannerServerName {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f4f4f5;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bannerServerIp {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: #a1a1aa;
+  margin: 2px 0 0 0;
+}
+
+.modalTabs {
+  display: flex;
+  background: #09090b;
+  border: 1px solid #1c1c1f;
+  border-radius: 8px;
+  padding: 3px;
+  margin-bottom: 16px;
+  gap: 4px;
+}
+
+.tabBtn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #71717a;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 7px 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tabBtn:hover {
+  color: #d4d4d8;
+}
+
+.tabBtn.active {
+  background: #27272a;
+  color: #22c55e;
+}
+
+/* Тянется на всю оставшуюся высоту карточки (у модалки фиксированная height),
+   поэтому список во вкладке СЕРВЕРА идёт до самого низа, а не в коробке 300px.
+   Высота одинакова для всех вкладок — модалка не «прыгает» при переключении. */
+.tabContentWrapper {
+  position: relative;
+  flex: 1;
+  min-height: 320px;
+  /* flex вместо height: 100% у вкладки — работает и когда высота модалки не фиксирована */
+  display: flex;
+  flex-direction: column;
+}
+
+.tabPane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.sectionLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: #71717a;
+  letter-spacing: 0.8px;
+}
+
+.sectionDivider {
+  flex: 1;
+  height: 1px;
+  background: #27272a;
+}
+
+/* Сетка для 2 плашек (Найграно и Первый визит) */
+.statGridTwo {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.statTile {
+  background: #121215;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.statTile .label {
+  font-size: 12px;
+  color: #a1a1aa;
+  margin: 0 0 6px 0;
+  font-weight: 500;
+}
+
+.statTile .value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 6px; /* Отступ между текстом и значком */
+  font-size: 13px;
+  color: #a1a1aa;
+}
+
+.infoIcon {
+  cursor: pointer;
+  color: #52525b;
+  transition: color 0.2s ease;
+}
+
+.infoIcon:hover {
+  color: #a1a1aa;
+}
+
+.infoWrapper {
+  display: inline-flex;
+  align-items: center;
+  position: relative; /* Важно для позиционирования тултипа внутри */
+  cursor: pointer;
+  color: #52525b;
+  transition: color 0.2s ease;
+}
+
+/* Изменение цвета иконки при наведении */
+.infoWrapper:hover {
+  color: #a1a1aa;
+}
+
+/* Стилизация контейнера тултипа по умолчанию (скрыт) */
+.infoWrapper .tooltipContainer {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+/* Отображение тултипа при наведении на .infoWrapper (благодаря классу group) */
+.infoWrapper:hover .tooltipContainer {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Блок кнопки отслеживания с таймером */
+.trackContainer {
+  margin-bottom: auto;
+}
+
+.trackHint {
+  margin: 6px 2px 0;
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.trackBtn {
+  width: 100%;
+  background: #121215;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* Распределяет точку слева, текст по центру, круг справа */
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  user-select: none;
+}
+
+.trackBtn:hover {
+  background: #1a1a1d;
+  border-color: #3f3f46;
+}
+
+.trackBtn.trackingActive {
+  background: #13241d;
+  border-color: #22c55e44;
+}
+
+/* Индикатор статуса слева */
+.trackDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #71717a;
+  transition: all 0.2s ease;
+}
+
+.trackDot.dotActive {
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.trackText {
+  font-size: 12px;
+  font-weight: 600;
+  color: #d4d4d8;
+  letter-spacing: 0.3px;
+}
+
+.trackBtn.trackingActive .trackText {
+  color: #4ade80;
+}
+
+/* Круговой индикатор таймера справа */
+.circularTimer {
+  width: 24px;
+  height: 24px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.timerSvg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* Поворот на 12 часов, чтобы заполнение начиналось сверху */
+}
+
+/* Фоновая серая обводка */
+.timerCircleBg {
+  fill: none;
+  stroke: #27272a;
+  stroke-width: 3.2;
+}
+
+/* Активная уменьшающаяся полоса */
+.timerCircleProgress {
+  fill: none;
+  stroke: #71717a;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+}
+
+.timerCircleProgress.progressActive {
+  stroke: #22c55e;
+  filter: drop-shadow(0 0 2px rgba(34, 197, 94, 0.6));
+}
+
+/* Кнопки действий */
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.actionBtn {
+  flex: 1;
+  text-align: center;
+  text-decoration: none;
+  padding: 10px 0;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: opacity 0.15s ease;
+  box-sizing: border-box;
+}
+
+/* Обе ссылки (Steam и BattleMetrics) в одном стиле — тёмные, как остальные плашки */
+.actionBtn.primary,
+.actionBtn.secondary {
+  background: #121215;
+  border: 1px solid #27272a;
+  color: #ffffff;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.actionBtn:hover {
+  background: #1a1a1d;
+  border-color: #3f3f46;
+}
+
+.deleteCard {
+  background: transparent;
+  border: 1px solid #ef444433;
+  color: #ef4444;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.deleteCard:hover {
+  background: #ef44441a;
+  border-color: #ef4444;
+}
+
+/* Списки скролла */
+.tabContentList {
+  overflow-y: auto;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.tabContentList::-webkit-scrollbar {
+  width: 4px;
+}
+
+.tabContentList::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 4px;
+}
+
+.listItem {
+  background: #121215;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.listItemTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listItemSub {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(34, 197, 94, 0.7);
+}
+
+.nameSearchInput {
+  width: 100%;
+  background: #121215;
+  border: 1px solid #27272a;
+  border-radius: 6px;
+  padding: 7px 10px;
+  color: #ffffff;
+  font-size: 12px;
+  box-sizing: border-box;
+  outline: none;
+  margin-bottom: 8px;
+}
+
+.nameSearchInput:focus {
+  border-color: #22c55e;
+}
+
+.namesScrollContainer {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-content: flex-start;
+}
+
+.namesScrollContainer::-webkit-scrollbar {
+  width: 4px;
+}
+
+.namesScrollContainer::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 4px;
+}
+
+.nameChip {
+  background: #121215;
+  border: 1px solid #27272a;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #d4d4d8;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.emptyText {
+  text-align: center;
+  color: #71717a;
+  font-size: 12px;
+  padding: 40px 0;
+  margin: 0;
+}
+/* Папки игрока в модалке */
+.modalFolders {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 4px 0 14px;
+}
+
+.modalFoldersLabel {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #71717a;
+  text-transform: uppercase;
+}
+
+.modalFolderChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.modalFolderChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid #27272a;
+  border-radius: 999px;
+  background: transparent;
+  color: #a1a1aa;
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.modalFolderChip:hover {
+  color: #f5f5f4;
+  border-color: #3f3f46;
+}
+
+.modalFolderChip.isOn {
+  color: #f5f5f4;
+  border-color: var(--folder-color);
+  background: color-mix(in srgb, var(--folder-color) 12%, transparent);
+}
+
+.modalFolderDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--folder-color);
+  opacity: 0.45;
+}
+
+.modalFolderChip.isOn .modalFolderDot {
+  opacity: 1;
+}
+
+.modalFolderChip.isNew {
+  border-style: dashed;
+  color: #71717a;
+}
+
+.modalFolderChip.isNew:hover {
+  border-color: #2d6b45;
+  color: #3fcf73;
+}
+
+.modalFolderForm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 4px 0 10px;
+  border: 1px solid #2d6b45;
+  border-radius: 999px;
+}
+
+.modalFolderForm input {
+  width: 120px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f5f5f4;
+  font-size: 0.74rem;
+}
+
+.modalFolderForm button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #3fcf73;
+  cursor: pointer;
+}
+
+.modalFolderForm button:disabled {
+  color: #3f3f46;
+  cursor: default;
+}
+
+.modalToCards {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.modalToCards:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.actionBtn.modalToCards {
+  font-family: inherit;
+  border-color: #2d6b45;
+  color: #3fcf73;
+}

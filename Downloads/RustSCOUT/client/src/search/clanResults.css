@@ -1,0 +1,382 @@
+/* Панель результатов поиска по клановой приписке — под формой поиска. */
+
+.clanPanel {
+  width: 100%;
+  max-width: 760px;
+  margin: 4px auto 20px;
+  border: 1px solid #1f1f22;
+  border-radius: 12px;
+  background: #0b0b0b;
+  overflow: hidden;
+  font-family: var(--font-mono);
+}
+
+.clanHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #18181b;
+}
+
+.clanHeadTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.clanTag {
+  padding: 3px 9px;
+  border: 1px solid #2d6b45;
+  border-radius: 999px;
+  background: rgba(63, 207, 115, 0.08);
+  color: #3fcf73;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.clanCounts {
+  font-size: 0.74rem;
+  color: #8a8a8f;
+}
+
+.clanCounts em {
+  font-style: normal;
+  color: #4ade80;
+}
+
+.clanIconBtn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: #71717a;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.clanIconBtn:hover {
+  color: #f5f5f4;
+  background: #18181b;
+}
+
+.clanToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid #18181b;
+}
+
+.clanLinkBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #a1a1aa;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.clanLinkBtn:hover:not(:disabled) {
+  color: #f5f5f4;
+}
+
+.clanLinkBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Переключатель «только онлайн» */
+.clanSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  color: #a1a1aa;
+  cursor: pointer;
+  user-select: none;
+}
+
+.clanSwitch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.clanSwitchTrack {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: #27272a;
+  transition: background 0.15s ease;
+}
+
+.clanSwitchTrack::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #a1a1aa;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.clanSwitch input:checked + .clanSwitchTrack {
+  background: #1f5136;
+}
+
+.clanSwitch input:checked + .clanSwitchTrack::after {
+  transform: translateX(12px);
+  background: #3fcf73;
+}
+
+.clanSwitch input:focus-visible + .clanSwitchTrack {
+  outline: 2px solid #3fcf73;
+  outline-offset: 2px;
+}
+
+/* Список */
+.clanList {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 340px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3f3f46 transparent;
+}
+
+.clanRow {
+  display: grid;
+  grid-template-columns: 18px 8px minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #d4d4d6;
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.clanRow:hover:not(:disabled) {
+  background: #141416;
+}
+
+.clanRow.isChecked {
+  background: rgba(63, 207, 115, 0.06);
+}
+
+.clanRow:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.clanRow.isSkeleton {
+  margin-bottom: 4px;
+  background: linear-gradient(90deg, #0f0f10 0%, #17171a 50%, #0f0f10 100%);
+  background-size: 200% 100%;
+  animation: clanShimmer 1.3s linear infinite;
+}
+
+@keyframes clanShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.clanCheck {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #3f3f46;
+  border-radius: 5px;
+  color: #050505;
+  font-size: 0.72rem;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.clanRow.isChecked .clanCheck {
+  background: #3fcf73;
+  border-color: #3fcf73;
+}
+
+.clanRow:disabled .clanCheck {
+  background: #27272a;
+  border-color: #27272a;
+  color: #a1a1aa;
+}
+
+.clanDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #52525b;
+}
+
+.clanDot.isOnline {
+  background: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+}
+
+.clanName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #f5f5f4;
+}
+
+.clanName mark {
+  background: rgba(63, 207, 115, 0.18);
+  color: #5fe28d;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+.clanServer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 240px;
+  font-size: 0.7rem;
+  color: #71717a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clanEmpty {
+  margin: 0;
+  padding: 22px 16px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #71717a;
+}
+
+/* Низ панели */
+.clanFoot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid #18181b;
+  background: #090909;
+}
+
+.clanFolderPick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #71717a;
+}
+
+.clanFolderPick select {
+  height: 32px;
+  max-width: 220px;
+  padding: 0 8px;
+  border: 1px solid #27272a;
+  border-radius: 7px;
+  background: #111113;
+  color: #e4e4e7;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.clanSlots {
+  font-size: 0.72rem;
+  color: #71717a;
+}
+
+.clanSlots.isOver {
+  color: #f87171;
+}
+
+.clanFootActions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.clanPrimaryBtn,
+.clanGhostBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.clanPrimaryBtn {
+  border: 1px solid #2d6b45;
+  background: rgba(63, 207, 115, 0.1);
+  color: #3fcf73;
+}
+
+.clanPrimaryBtn:hover:not(:disabled) {
+  background: rgba(63, 207, 115, 0.18);
+  border-color: #3fcf73;
+}
+
+.clanGhostBtn {
+  border: 1px solid #27272a;
+  background: transparent;
+  color: #c4c4c8;
+}
+
+.clanGhostBtn:hover:not(:disabled) {
+  border-color: #3f3f46;
+  color: #f5f5f4;
+}
+
+.clanPrimaryBtn:disabled,
+.clanGhostBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .clanPanel {
+    border-radius: 10px;
+    margin: 4px 12px 16px;
+    width: auto;
+  }
+
+  .clanRow {
+    grid-template-columns: 18px 8px minmax(0, 1fr);
+  }
+
+  .clanServer {
+    grid-column: 3;
+    max-width: none;
+  }
+
+  .clanFootActions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .clanFootActions button {
+    flex: 1;
+    justify-content: center;
+  }
+}

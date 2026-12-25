@@ -1,0 +1,510 @@
+/* ==========================================================
+   ДОКУМЕНТАЦИЯ — панель-приложение: меню слева, раздел справа.
+   Страница не скроллится при переключении: прокручивается только
+   область контента внутри панели, сама панель стоит на месте.
+   ========================================================== */
+
+.docsView {
+  --docs-bg: #050505;
+  --docs-panel: #0a0a0b;
+  --docs-line: #1c1c1f;
+  --docs-accent: #3fcf73;
+
+  min-height: calc(100vh - 60px);
+  background: var(--docs-bg);
+  color: #d4d4d6;
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  padding: 40px 32px 48px;
+  box-sizing: border-box;
+}
+
+/* ---------- Шапка ---------- */
+.docsHeader {
+  max-width: 1180px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.docsBadge {
+  display: inline-block;
+  padding: 4px 10px;
+  margin-bottom: 14px;
+  border: 1px solid #1f3d2b;
+  border-radius: 999px;
+  background: rgba(63, 207, 115, 0.07);
+  color: var(--docs-accent);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.docsTitle {
+  margin: 0 0 8px;
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #f5f5f4;
+}
+
+.docsLead {
+  margin: 0;
+  max-width: 640px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #8f8f95;
+}
+
+.docsHeaderActions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.docsBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid #27272a;
+  border-radius: 9px;
+  background: transparent;
+  color: #d4d4d6;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.docsBtn:hover {
+  border-color: #3f3f46;
+  color: #f5f5f4;
+}
+
+.docsBtn--primary {
+  border-color: #2d6b45;
+  background: rgba(63, 207, 115, 0.1);
+  color: var(--docs-accent);
+}
+
+.docsBtn--primary:hover {
+  border-color: var(--docs-accent);
+  background: rgba(63, 207, 115, 0.16);
+  color: #5fe28d;
+}
+
+/* ---------- Панель ---------- */
+.docsShell {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  /* фиксированная высота — панель не прыгает при смене раздела */
+  height: clamp(520px, calc(100vh - 260px), 820px);
+  border: 1px solid var(--docs-line);
+  border-radius: 16px;
+  background: var(--docs-panel);
+  overflow: hidden;
+}
+
+.docsNav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-right: 1px solid var(--docs-line);
+  background: #080809;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #27272a transparent;
+}
+
+.docsNavItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #8f8f95;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.docsNavItem:hover {
+  background: #111113;
+  color: #e4e4e7;
+}
+
+.docsNavItem.isActive {
+  background: #141416;
+  color: #f5f5f4;
+}
+
+.docsNavIcon {
+  flex-shrink: 0;
+  font-size: 1rem;
+  color: #52525b;
+  transition: color 0.15s ease;
+}
+
+.docsNavItem.isActive .docsNavIcon {
+  color: var(--docs-accent);
+}
+
+/* ---------- Контент ---------- */
+.docsContent {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #27272a transparent;
+}
+
+.docsArticle {
+  flex: 1;
+  padding: 32px 40px 8px;
+  max-width: 820px;
+  animation: docsFade 0.2s ease-out both;
+}
+
+@keyframes docsFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docsArticle { animation: none; }
+}
+
+.docsArticleHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.docsArticleIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(63, 207, 115, 0.1);
+  color: var(--docs-accent);
+  font-size: 1.1rem;
+}
+
+.docsArticleHead h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: #f5f5f4;
+}
+
+.docP {
+  margin: 0 0 18px;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #a8a8ae;
+}
+
+/* Подсказка */
+.docNote {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #1f3d2b;
+  border-radius: 10px;
+  background: rgba(63, 207, 115, 0.05);
+}
+
+.docNoteIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--docs-accent);
+}
+
+.docNote p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #c4c4c8;
+}
+
+/* Шаги — без номеров, с аккуратной отметкой */
+.docSteps {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.docSteps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--docs-line);
+  border-radius: 10px;
+  background: #0d0d0e;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #d4d4d6;
+}
+
+.docStepMark {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: rgba(63, 207, 115, 0.12);
+  color: var(--docs-accent);
+  font-size: 0.72rem;
+}
+
+/* Термины — сетка карточек */
+.docTerms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.docTerm {
+  padding: 14px 16px;
+  border: 1px solid var(--docs-line);
+  border-radius: 12px;
+  background: #0d0d0e;
+}
+
+.docTermTitle {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #f5f5f4;
+}
+
+.docTermText {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #9b9ba0;
+}
+
+/* Легенда цветов */
+.docLegend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 6px;
+  border: 1px solid var(--docs-line);
+  border-radius: 12px;
+  background: #0d0d0e;
+}
+
+.docLegendItem {
+  display: grid;
+  grid-template-columns: 12px 150px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  font-size: 0.88rem;
+}
+
+.docLegendDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.docLegendTerm {
+  font-weight: 700;
+  color: #e4e4e7;
+}
+
+.docLegendText {
+  color: #9b9ba0;
+}
+
+/* «Если → то» */
+.docDeps {
+  margin: 4px 0 18px;
+  border: 1px solid var(--docs-line);
+  border-radius: 12px;
+  background: #0d0d0e;
+  overflow: hidden;
+}
+
+.docDepsRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1.35fr);
+  align-items: start;
+  gap: 14px;
+  padding: 12px 16px;
+  border-top: 1px solid #161618;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: #9b9ba0;
+}
+
+.docDepsHead {
+  border-top: none;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  background: #0a0a0b;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #6b6b70;
+}
+
+.docDepsIf {
+  color: #e4e4e7;
+  font-weight: 600;
+}
+
+.docDepsArrow {
+  margin-top: 4px;
+  color: #3f3f46;
+}
+
+/* Листалка разделов */
+.docsPager {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 40px 28px;
+  max-width: 820px;
+}
+
+.docsPagerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--docs-line);
+  border-radius: 9px;
+  background: transparent;
+  color: #a1a1aa;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.docsPagerBtn:hover {
+  border-color: #3f3f46;
+  color: #f5f5f4;
+}
+
+.docsPagerBtn.isNext {
+  margin-left: auto;
+}
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 900px) {
+  .docsHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .docsShell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: auto;
+    min-height: 520px;
+  }
+
+  .docsNav {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--docs-line);
+    scrollbar-width: none;
+  }
+
+  .docsNav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .docsNavItem {
+    width: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .docsContent {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 640px) {
+  .docsView {
+    padding: 28px 14px 32px;
+  }
+
+  .docsTitle {
+    font-size: 1.6rem;
+  }
+
+  .docsShell {
+    border-radius: 12px;
+  }
+
+  .docsArticle {
+    padding: 22px 18px 4px;
+  }
+
+  .docsPager {
+    padding: 16px 18px 22px;
+  }
+
+  .docsPagerBtn {
+    max-width: 48%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .docLegendItem,
+  .docDepsRow {
+    grid-template-columns: 12px 1fr;
+  }
+
+  .docLegendText {
+    grid-column: 2;
+  }
+
+  .docDepsRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .docDepsArrow,
+  .docDepsHead span:empty {
+    display: none;
+  }
+}

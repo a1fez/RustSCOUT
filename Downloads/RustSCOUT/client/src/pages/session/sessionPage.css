@@ -1,0 +1,881 @@
+/* ==========================================================
+   СЕССИЯ — общая комната. Тот же язык, что и у документации:
+   скруглённые панели, мягкие границы, акцент #3fcf73, без «газеты».
+   ========================================================== */
+
+.sessionView {
+  --s-panel: #0a0a0b;
+  --s-card: #0d0d0e;
+  --s-line: #1c1c1f;
+  --s-accent: #3fcf73;
+
+  min-height: calc(100vh - 60px);
+  background: #050505;
+  color: #d4d4d6;
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  padding: 40px 0 64px;
+  box-sizing: border-box;
+}
+
+.sessionHeader,
+.sessionBody {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ---------- Шапка ---------- */
+.sessionHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.sessionHeaderText {
+  min-width: 0;
+}
+
+.sessionBadge {
+  display: inline-block;
+  padding: 4px 10px;
+  margin-bottom: 14px;
+  border: 1px solid #1f3d2b;
+  border-radius: 999px;
+  background: rgba(63, 207, 115, 0.07);
+  color: var(--s-accent);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.sessionTitle {
+  margin: 0 0 8px;
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #f5f5f4;
+  overflow-wrap: anywhere;
+}
+
+.sessionLead {
+  margin: 0;
+  max-width: 640px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #8f8f95;
+}
+
+/* ---------- Общие элементы ---------- */
+.sessionH2 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #f5f5f4;
+}
+
+.sessionMuted {
+  margin: 0 0 18px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #8f8f95;
+}
+
+.sessionInput {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  margin-bottom: 12px;
+  border: 1px solid #232326;
+  border-radius: 10px;
+  background: #111113;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sessionInput:focus {
+  border-color: #2d6b45;
+  box-shadow: 0 0 0 3px rgba(63, 207, 115, 0.08);
+}
+
+.sessionCodeInput {
+  font-size: 1.1rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.sessionPrimaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid #2d6b45;
+  border-radius: 10px;
+  background: rgba(63, 207, 115, 0.1);
+  color: var(--s-accent);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sessionPrimaryBtn:hover:not(:disabled) {
+  background: rgba(63, 207, 115, 0.17);
+  border-color: var(--s-accent);
+  color: #5fe28d;
+}
+
+.sessionPrimaryBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sessionTextBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #8f8f95;
+  cursor: pointer;
+}
+
+.sessionTextBtn:hover {
+  color: #f5f5f4;
+}
+
+.sessionChip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #232326;
+  border-radius: 9px;
+  background: transparent;
+  color: #c4c4c8;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.sessionChip:hover:not(:disabled) {
+  border-color: #3f3f46;
+  background: #111113;
+  color: #f5f5f4;
+}
+
+.sessionChip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sessionChip.isDanger:hover:not(:disabled) {
+  border-color: #7f1d1d;
+  color: #f87171;
+}
+
+.sessionBanner {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border: 1px solid #1f3d2b;
+  border-radius: 10px;
+  background: rgba(63, 207, 115, 0.05);
+  font-size: 0.88rem;
+  color: #d4d4d6;
+}
+
+.sessionBanner.isError {
+  border-color: #4c1d1d;
+  background: rgba(239, 68, 68, 0.06);
+  color: #fca5a5;
+}
+
+.sessionSkeleton {
+  height: 260px;
+  border: 1px solid var(--s-line);
+  border-radius: 16px;
+  background: linear-gradient(90deg, #0a0a0b 0%, #111113 50%, #0a0a0b 100%);
+  background-size: 200% 100%;
+  animation: sessionShimmer 1.4s linear infinite;
+}
+
+@keyframes sessionShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* ---------- Гость ---------- */
+.sessionGate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  padding: 32px;
+  border: 1px solid var(--s-line);
+  border-radius: 16px;
+  background: var(--s-panel);
+}
+
+.sessionHow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sessionHow li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--s-line);
+  border-radius: 12px;
+  background: var(--s-card);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.sessionHowIcon,
+.sessionPanelIcon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(63, 207, 115, 0.1);
+  color: var(--s-accent);
+  font-size: 1rem;
+}
+
+/* ---------- Приглашение ---------- */
+.sessionInvite {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid #2d6b45;
+  border-radius: 14px;
+  background: rgba(63, 207, 115, 0.05);
+}
+
+.sessionInviteKicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--s-accent);
+}
+
+.sessionInvite p {
+  margin: 6px 0 14px;
+  font-size: 0.98rem;
+  color: #f5f5f4;
+}
+
+.sessionInviteActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ---------- Создать / войти ---------- */
+.sessionChoice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.sessionPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px;
+  border: 1px solid var(--s-line);
+  border-radius: 16px;
+  background: var(--s-panel);
+}
+
+.sessionPanel .sessionPanelIcon {
+  margin-bottom: 16px;
+}
+
+.sessionPanel .sessionPrimaryBtn {
+  margin-top: auto;
+}
+
+/* ---------- Панель комнаты ---------- */
+.sessionBar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 18px;
+  border: 1px solid var(--s-line);
+  border-radius: 16px;
+  background: var(--s-panel);
+}
+
+.sessionCodeBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sessionLabel {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #6b6b70;
+}
+
+.sessionCode {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--s-accent);
+}
+
+.sessionCopyRow {
+  display: flex;
+  gap: 6px;
+}
+
+.sessionBarMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.sessionLimits {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: #8a8a8f;
+}
+
+.sessionLockedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid #713f12;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #eab308;
+}
+
+.sessionBarActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* ---------- Поиск в комнате ---------- */
+.sessionSearch {
+  margin: 20px 0 4px;
+}
+
+.sessionSearchHint {
+  margin: 0;
+  padding: 0 16px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #6b6b70;
+}
+
+/* ---------- Сетка: игроки + боковая колонка ---------- */
+.sessionGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+  margin-top: 24px;
+}
+
+.sessionMain {
+  min-height: 320px; /* блок не схлопывается, пока список пуст или грузится */
+  padding: 16px;
+  border: 1px solid var(--s-line);
+  border-radius: 16px;
+  background: var(--s-panel);
+}
+
+.sessionSectionHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #e4e4e7;
+}
+
+.sessionSectionHead:not(:first-child) {
+  margin-top: 28px;
+}
+
+.sessionCount {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #151517;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #8a8a8f;
+}
+
+.sessionEmpty {
+  margin: 0;
+  padding: 24px 8px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: #71717a;
+}
+
+.sessionPlayers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+}
+
+.sessionPlayer {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 76px;
+  padding: 12px;
+  border: 1px solid var(--s-line);
+  border-radius: 12px;
+  background: var(--s-card);
+  transition: border-color 0.15s ease;
+}
+
+.sessionPlayer:hover {
+  border-color: #2a2a2e;
+}
+
+.sessionPlayer.isSkeleton {
+  background: linear-gradient(90deg, #0d0d0e 0%, #151517 50%, #0d0d0e 100%);
+  background-size: 200% 100%;
+  animation: sessionShimmer 1.4s linear infinite;
+}
+
+.sessionPlayerDot {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.sessionPlayerAvatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #151517;
+}
+
+.sessionPlayerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sessionPlayerName {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f5f5f4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sessionPlayerStatus {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #71717a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sessionPlayerStatus.isOnline {
+  color: #4ade80;
+}
+
+.sessionPlayerMeta {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: #52525b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sessionPlayerActions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sessionPlayerActions a,
+.sessionPlayerActions button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #1f1f22;
+  border-radius: 8px;
+  background: transparent;
+  color: #71717a;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.sessionPlayerActions a:hover {
+  color: #e4e4e7;
+  border-color: #3f3f46;
+}
+
+.sessionPlayerActions button:hover:not(:disabled) {
+  color: #f87171;
+  border-color: #7f1d1d;
+}
+
+/* Из своих карточек */
+.sessionShare {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 6px 10px;
+}
+
+.sessionShare li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  transition: background 0.15s ease;
+}
+
+.sessionShare li:hover {
+  background: #111113;
+}
+
+.sessionShareAvatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #151517;
+}
+
+.sessionShareName {
+  font-size: 0.86rem;
+  color: #d4d4d6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Боковая колонка ---------- */
+.sessionAside {
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sessionBox {
+  border: 1px solid var(--s-line);
+  border-radius: 16px;
+  background: var(--s-panel);
+  overflow: hidden;
+}
+
+.sessionBoxHead {
+  padding: 13px 16px;
+  border-bottom: 1px solid #161618;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #e4e4e7;
+}
+
+.sessionBox .sessionEmpty {
+  padding: 18px 16px;
+}
+
+.sessionMembers {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+
+.sessionMembers li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+}
+
+.sessionMembers li:hover {
+  background: #111113;
+}
+
+.sessionMemberAvatar {
+  position: relative;
+  width: 30px;
+  height: 30px;
+}
+
+.sessionMemberAvatar > .playerAvatar {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.sessionPresence {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--s-panel);
+  border-radius: 50%;
+  background: #3f3f46;
+}
+
+.sessionPresence.isPresent {
+  background: #22c55e;
+}
+
+.sessionMemberName {
+  font-size: 0.88rem;
+  color: #e4e4e7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sessionMemberName em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #6b6b70;
+}
+
+.sessionCrown {
+  color: #eab308;
+  font-size: 0.9rem;
+}
+
+.sessionKick {
+  background: none;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: #52525b;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.sessionKick:hover:not(:disabled) {
+  color: #f87171;
+}
+
+.sessionFeed {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 420px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3f3f46 transparent;
+}
+
+.sessionFeedItem {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px 8px 20px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #a1a1aa;
+}
+
+.sessionFeedItem::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 14px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #3f3f46;
+}
+
+.sessionFeedItem.type-p_online::before { background: #22c55e; }
+.sessionFeedItem.type-p_switched::before { background: #f59e0b; }
+.sessionFeedItem.type-p_left::before { background: #ef4444; }
+
+.sessionFeedItem.type-p_online,
+.sessionFeedItem.type-p_switched,
+.sessionFeedItem.type-p_left {
+  color: #d4d4d6;
+}
+
+.sessionFeedText {
+  overflow-wrap: anywhere;
+}
+
+.sessionFeedTime {
+  flex-shrink: 0;
+  padding-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: #52525b;
+}
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 1000px) {
+  .sessionGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sessionAside {
+    position: static;
+  }
+
+  .sessionBar {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .sessionBarActions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .sessionView {
+    padding: 28px 0 40px;
+  }
+
+  .sessionHeader,
+  .sessionBody {
+    padding: 0 14px;
+  }
+
+  .sessionHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .sessionTitle {
+    font-size: 1.6rem;
+  }
+
+  .sessionGate,
+  .sessionChoice {
+    grid-template-columns: 1fr;
+  }
+
+  .sessionGate {
+    gap: 24px;
+    padding: 22px;
+  }
+
+  .sessionPanel {
+    padding: 22px;
+  }
+}
+
+/* Кнопка демо-комнаты (только npm run dev) */
+.sessionDemoBtn {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  margin: 10px 0 0 10px;
+  padding: 0 14px;
+  border: 1px dashed #2d6b45;
+  border-radius: 10px;
+  background: transparent;
+  color: #3fcf73;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sessionDemoBtn:hover {
+  background: rgba(63, 207, 115, 0.07);
+}
+
+/* Плашка игрока кликабельна — открывает полную карточку */
+.sessionPlayer.isClickable {
+  cursor: pointer;
+}
+
+.sessionPlayer.isClickable:hover,
+.sessionPlayer.isClickable:focus-visible {
+  border-color: #2d6b45;
+  outline: none;
+}
+
+.sessionPlayer.isLoading {
+  border-color: #2d6b45;
+  animation: sessionPlayerPulse 1s ease-in-out infinite;
+}
+
+@keyframes sessionPlayerPulse {
+  50% { opacity: 0.55; }
+}
+
+.sessionPlayerFolders {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  gap: 3px;
+}
+
+.sessionPlayerFolders span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
