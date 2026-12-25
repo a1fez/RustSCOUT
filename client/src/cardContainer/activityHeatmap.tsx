@@ -5,6 +5,8 @@ import "./activityHeatmap.css";
 
 interface ActivityHeatmapProps {
     days: ActivityDay[];
+    /** Подпись плашки с суммой часов (по умолчанию «За 7 дней»). */
+    totalLabel?: string;
 }
 
 const HOUR_LABELS = [0, 6, 12, 18, 23];
@@ -28,7 +30,7 @@ const level = (minutes: number) => {
 
 const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 
-export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({ days }) => {
+export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({ days, totalLabel }) => {
     const { t } = useLang();
     const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6].map((d) => t(`activityHeatmap.weekday${d}`));
     const [hovered, setHovered] = useState<{ day: number; hour: number } | null>(null);
@@ -48,7 +50,7 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({ days }) => {
         <div className="activityHeatmap">
             <div className="activityStats">
                 <div className="activityStat">
-                    <span className="activityStatLabel">{t('activityHeatmap.last7Days')}</span>
+                    <span className="activityStatLabel">{totalLabel ?? t('activityHeatmap.last7Days')}</span>
                     <span className="activityStatValue">{t('playerModal.hoursShort', { n: (totalMinutes / 60).toFixed(1) })}</span>
                 </div>
                 <div className="activityStat">
@@ -59,7 +61,17 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({ days }) => {
                 </div>
             </div>
 
-            <div className="activityGrid">
+            <div
+                className="activityGrid"
+                style={{
+                    '--hm-days': days.length,
+                    '--hm-gap': days.length > 7 ? '5px' : '10px',
+                    // Мало дней — не растягиваем черточки на всю ширину
+                    maxWidth: days.length < 7 ? 22 + days.length * 78 : undefined,
+                    margin: days.length < 7 ? '0 auto' : undefined,
+                    width: '100%',
+                } as React.CSSProperties}
+            >
                 {/* Колонка подписей часов повторяет структуру дня — строки всегда совпадают */}
                 <div className="activityColumn">
                     <span className="activityDayLabel" />

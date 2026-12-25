@@ -21,7 +21,6 @@ passport.use(new SteamStrategy({
         dbUser = updateResult.rows[0];
     }
 
-    console.log('Steam user profile:', profile);
     done(null, dbUser); // that mean authentication was successful, and we pass the user profile to the next step
     } catch (err) {
     console.error('❌ Ошибка в Steam verify-callback:', err.message);

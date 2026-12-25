@@ -45,6 +45,24 @@ async function initDB() {
     `);
     console.log('✅ [PostgreSQL] Таблицa User готовa')
 
+    // Папки игроков пользователя (синхронизация между устройствами, см. routes/groupsRoute.js)
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS "UserGroups" (
+        "steamId" VARCHAR(32) PRIMARY KEY,
+        data JSONB NOT NULL DEFAULT '[]'::jsonb,
+        "updatedAt" TIMESTAMPTZ DEFAULT NOW()
+      );
+    `);
+
+    // История поиска пользователя, до 100 записей (см. routes/historyRoute.js)
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS "UserSearchHistory" (
+        "steamId" VARCHAR(32) PRIMARY KEY,
+        data JSONB NOT NULL DEFAULT '[]'::jsonb,
+        "updatedAt" TIMESTAMPTZ DEFAULT NOW()
+      );
+    `);
+
     // Игровое время по часам (см. service/activityRecorder.js).
     // Одна строка = один игрок за одни сутки (UTC), minutes[1..24] — минуты в каждом часу.
     await pool.query(`

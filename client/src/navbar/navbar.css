@@ -268,15 +268,15 @@ html {
 .notificationDropdown {
   position: fixed;
   top: 70px;
-  right: 8px;            /* Небольшой сдвиг, чтобы окно аккуратно встало под шестеренку и архив */
-  width: 320px;
-  background: #09090b;
-  border: 1px solid #27272a;
-  border-radius: 6px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8), 0 0 1px rgba(255, 255, 255, 0.1);
+  right: 8px;            /* Под колокольчиком и шестерёнкой */
+  width: 340px;
+  background: #050505;
+  border: 1px solid #1c1c1f;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
   z-index: 100;
   overflow: hidden;
-  cursor: default;       /* Возвращаем дефолтный курсор для контента списка */
+  cursor: default;
   animation: dropDownAnim 0.15s ease-out;
 }
 
@@ -289,29 +289,36 @@ html {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
-  background: #0d0d0e;
-  border-bottom: 1px solid #27272a;
+  padding: 12px 14px 12px 16px;
+  border-bottom: 1px solid #141416;
 }
 
 .notifTitle {
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: #a1a1aa;
+  color: #e4e4e7;
 }
 
 .notifClearBtn {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid #1f1f22;
+  border-radius: 7px;
   background: transparent;
-  border: none;
-  font-size: 0.7rem;
-  color: #71717a;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #8f8f95;
   cursor: pointer;
-  transition: color 0.15s;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
 
 .notifClearBtn:hover:not(:disabled) {
-  color: #e4e4e7;
+  border-color: #3f3f46;
+  background: #0d0d0e;
+  color: #f5f5f4;
 }
 
 .notifClearBtn:disabled {
@@ -320,10 +327,11 @@ html {
 }
 
 .notifList {
-  max-height: 320px;
+  max-height: 360px;
+  padding: 6px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #3f3f46 transparent;
+  scrollbar-color: #27272a transparent;
 }
 
 .notifList::-webkit-scrollbar {
@@ -331,45 +339,39 @@ html {
 }
 
 .notifList::-webkit-scrollbar-thumb {
-  background: #3f3f46;
+  background: #27272a;
   border-radius: 3px;
 }
 
+/* --n-color — цвет оповещения (свой из админки или цвет типа) */
 .notifItem {
   position: relative;
   display: flex;
-  gap: 10px;
-  padding: 10px 14px 10px 16px;
-  border-bottom: 1px solid #18181b;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 10px;
   transition: background 0.15s;
 }
 
-.notifItem:last-child {
-  border-bottom: none;
+.notifItem + .notifItem {
+  margin-top: 2px;
 }
 
 .notifItem:hover {
-  background: #141417;
+  background: #0c0c0d;
 }
 
 .notifItem.unread {
-  background: #0e1512;
+  background: color-mix(in srgb, var(--n-color, #3fcf73) 7%, #050505);
 }
 
-.notifItem.unread::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: #22c55e;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+.notifItem.unread:hover {
+  background: color-mix(in srgb, var(--n-color, #3fcf73) 11%, #050505);
 }
 
 .notifTag {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   white-space: nowrap;
@@ -386,7 +388,7 @@ html {
 
 .notifEmptyGlyph {
   font-size: 24px;
-  color: #3f3f46;
+  color: #27272a;
   line-height: 1;
 }
 
@@ -404,47 +406,54 @@ html {
   max-width: 220px;
 }
 
-/* Индикатор статуса: красный = оффлайн, зеленый = зашел */
 .notifIndicator {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   margin-top: 5px;
   flex-shrink: 0;
 }
 
-.notifItem.offline .notifIndicator {
-  background: #ef4444;
-  box-shadow: 0 0 5px #ef4444;
+.notifItem:not(.unread) .notifIndicator {
+  opacity: 0.45;
 }
 
 .notifContent {
   flex-grow: 1;
+  min-width: 0;
 }
 
 .notifMeta {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2px;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 3px;
 }
 
 .notifPlayer {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: #f4f4f5;
+  color: #f5f5f4;
+}
+
+.notifItem:not(.unread) .notifPlayer {
+  color: #c4c4c8;
 }
 
 .notifTime {
-  font-size: 0.68rem;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
   color: #52525b;
 }
 
 .notifMsg {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   color: #a1a1aa;
-  line-height: 1.3;
+  line-height: 1.45;
+  word-break: break-word;
 }
 
 
@@ -624,4 +633,13 @@ html {
 @keyframes navSkeletonPulse {
   0%, 100% { opacity: 0.5; }
   50% { opacity: 1; }
+}
+/* Шестерёнка-кнопка для админов (открывает админ-панель) */
+.navAdminBtn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
 }

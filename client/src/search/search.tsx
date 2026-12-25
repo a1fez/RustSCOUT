@@ -45,9 +45,15 @@ interface SearchProps {
   initialServers?: ServerItem[];
   errorReason?: string | null;
   isSearching?: boolean;
+  // Поиск по клановой приписке. Нет обработчика — нет и режима.
+  onSearchClan?: (tag: string) => void;
 }
 
-const Search = ({ onSearch, onSearchBm, initialServers = [], errorReason = null, isSearching = false}: SearchProps) => {
+export const CLAN_MIN_LENGTH = 2;
+export const CLAN_MAX_LENGTH = 8;
+const BASE_MODES: SearchMode[] = ['bm', 'steam', 'nick'];
+
+const Search = ({ onSearch, onSearchBm, initialServers = [], errorReason = null, isSearching = false, onSearchClan }: SearchProps) => {
   const { t, tf } = useLang();
   const [text, setText] = useState('');
   const [server, setServer] = useState('');
@@ -140,6 +146,15 @@ const Search = ({ onSearch, onSearchBm, initialServers = [], errorReason = null,
       onSearchBm(bmId);
       return;
     }
+    if (mode === 'clan') {
+      const tag = text.trim();
+      if (tag.length < CLAN_MIN_LENGTH || tag.length > CLAN_MAX_LENGTH) {
+        setModeNotice(t('search.noticeClanLength', { min: CLAN_MIN_LENGTH, max: CLAN_MAX_LENGTH }));
+        return;
+      }
+      onSearchClan?.(tag);
+      return;
+    }
     if (mode === 'nick') {
       if (text.trim().length < NICK_MIN_LENGTH) {
         setModeNotice(t('search.noticeNickMinLength', { count: NICK_MIN_LENGTH }));
@@ -219,6 +234,7 @@ const Search = ({ onSearch, onSearchBm, initialServers = [], errorReason = null,
         onChange={handleModeChange}
         infoOpen={modesInfoOpen}
         onToggleInfo={() => setModesInfoOpen((open) => !open)}
+        available={onSearchClan ? undefined : BASE_MODES}
       />
 
       {/* Фокус-режим: пока открыты подсказки по нику, всё вокруг размыто и затемнено */}
@@ -247,6 +263,7 @@ const Search = ({ onSearch, onSearchBm, initialServers = [], errorReason = null,
             }}
             onFocus={() => setSuggestOpen(true)}
             type="text"
+            maxLength={mode === 'clan' ? CLAN_MAX_LENGTH : undefined}
             className="searchInput"
             placeholder={t(`search.placeholder.${mode}`)}
             role={mode === 'nick' ? 'combobox' : undefined}
@@ -384,6 +401,8 @@ const Search = ({ onSearch, onSearchBm, initialServers = [], errorReason = null,
             <div className="searchInput searchInputGhost">
               {mode === 'bm'
                 ? t('search.noServerNeededBm')
+                : mode === 'clan'
+                ? t('search.noServerNeededClan')
                 : t('search.noServerNeededNick')}
             </div>
             {errorBlock}

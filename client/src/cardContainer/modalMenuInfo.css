@@ -740,3 +740,129 @@
   padding: 40px 0;
   margin: 0;
 }
+/* Папки игрока в модалке */
+.modalFolders {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 4px 0 14px;
+}
+
+.modalFoldersLabel {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #71717a;
+  text-transform: uppercase;
+}
+
+.modalFolderChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.modalFolderChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid #27272a;
+  border-radius: 999px;
+  background: transparent;
+  color: #a1a1aa;
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.modalFolderChip:hover {
+  color: #f5f5f4;
+  border-color: #3f3f46;
+}
+
+.modalFolderChip.isOn {
+  color: #f5f5f4;
+  border-color: var(--folder-color);
+  background: color-mix(in srgb, var(--folder-color) 12%, transparent);
+}
+
+.modalFolderDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--folder-color);
+  opacity: 0.45;
+}
+
+.modalFolderChip.isOn .modalFolderDot {
+  opacity: 1;
+}
+
+.modalFolderChip.isNew {
+  border-style: dashed;
+  color: #71717a;
+}
+
+.modalFolderChip.isNew:hover {
+  border-color: #2d6b45;
+  color: #3fcf73;
+}
+
+.modalFolderForm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 4px 0 10px;
+  border: 1px solid #2d6b45;
+  border-radius: 999px;
+}
+
+.modalFolderForm input {
+  width: 120px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f5f5f4;
+  font-size: 0.74rem;
+}
+
+.modalFolderForm button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #3fcf73;
+  cursor: pointer;
+}
+
+.modalFolderForm button:disabled {
+  color: #3f3f46;
+  cursor: default;
+}
+
+.modalToCards {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.modalToCards:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.actionBtn.modalToCards {
+  font-family: inherit;
+  border-color: #2d6b45;
+  color: #3fcf73;
+}

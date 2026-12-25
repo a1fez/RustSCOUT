@@ -121,7 +121,13 @@ module.exports = (redisClient) => {
   });
 
   // Диагностика: что реально лежит в реестре и в Redis по каждому отслеживаемому.
-  router.get('/track/debug', async (_req, res) => {
+  // Отдаёт данные ВСЕХ клиентов — поэтому закрыта тем же STATS_TOKEN, что и /api/stats.
+  router.get('/track/debug', async (req, res) => {
+    const expected = process.env.STATS_TOKEN;
+    const bearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!expected || (req.query.token || bearer) !== expected) {
+      return res.status(401).json({ error: 'unauthorized' });
+    }
     try {
       const entries = await getAllTracked();
       const now = Date.now();

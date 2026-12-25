@@ -1,19 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Navbar from "./navbar/navbar";
-import CardContainer from "./cardContainer/cardContainer";
+import CardContainer, { MAX_CARDS } from "./cardContainer/cardContainer";
+import { useGroups } from "./groups/groups";
+import { AdminPage } from "./pages/admin/adminPage";
 import Search from "./search/search";
 import './main.css';
 import { Roadmap } from "./pages/roadmap/roadmap";
 import { cardKey, type PlayerData } from "./cardContainer/player";
 import { MainPage } from "./pages/main/mainPage";
 import { UserProfile } from "./pages/userProfile/userProfile";
-import { ComingSoon } from "./pages/comingSoon/comingSoon";
+import { DocsPage } from "./pages/docs/docsPage";
+import { SessionPage, PENDING_ROOM_KEY } from "./pages/session/sessionPage";
 import type { NotifEvent, NotifInput } from "./notifications/notification";
 import { makeNotifId, SOUND_TYPES } from "./notifications/notification";
 import { primeAudio, playAlert } from "./sound/alert";
 import { ContactsSection } from "./contacts/contactsSection";
 import { SearchHistory, type SearchHistoryItem } from "./searchHistory/searchHistory";
-import { addToHistory, loadHistory, saveHistory } from "./searchHistory/historyStorage";
+import { addToHistory, useSearchHistory } from "./searchHistory/historyStorage";
+import { useAnnouncements, type LocalNews } from "./notifications/announcements";
 import { getClientId } from "./clientId";
 import type { SteamUser } from "./pages/userProfile/userProfile";
 import type { SearchData } from './cardContainer/cardContainer';
@@ -34,8 +38,31 @@ interface StatusSnapshot {
   online: boolean;
 }
 
-// Системное оповещение теперь собирается внутри компонента (нужен t() из useLang()),
-// см. начальное значение systemNotifications ниже.
+
+// Ссылка-приглашение в сессию: /?room=CODE. Код откладываем в localStorage (переживёт
+// редирект на вход через Steam), убираем из адресной строки и открываем вкладку «Сессия».
+function takeInviteFromUrl(): boolean {
+  try {
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get('room');
+    if (!code) return false;
+    localStorage.setItem(PENDING_ROOM_KEY, code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8));
+    url.searchParams.delete('room');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Вернулись после входа через Steam с отложенным приглашением — сразу на «Сессию».
+function hasPendingInvite(): boolean {
+  try {
+    return Boolean(localStorage.getItem(PENDING_ROOM_KEY));
+  } catch {
+    return false;
+  }
+}
 
 function requestUntrack(steamId: string) {
   fetch(`${API}/api/untrack`, {
@@ -52,33 +79,30 @@ const App = () => {
   const [trackingMap, setTrackingMap] = useState<Record<string, number>>({});
 
   const [searchQuery, setSearchQuery] = useState<SearchData | null>(null);
-  // История поиска: читаем из localStorage один раз при старте, сохраняем при каждом изменении
-  const [history, setHistory] = useState<SearchHistoryItem[]>(loadHistory);
-  useEffect(() => saveHistory(history), [history]);
   const [searchError, setSearchError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState<string>('search');
+  const [currentPage, setCurrentPage] = useState<string>(() =>
+    takeInviteFromUrl() || hasPendingInvite() ? 'session' : 'search'
+  );
 
   const [isAddingCard, setIsAddingCard] = useState<boolean>(false);
 
+
   // Журнал отслеживания (правая колонка)
   const [trackEvents, setTrackEvents] = useState<NotifEvent[]>([]);
-  // Системные оповещения (иконка в навбаре)
-  const [systemNotifications, setSystemNotifications] = useState<NotifEvent[]>(() => [
-    {
-      id: 'sys-journal-panel',
-      type: 'update',
-      steamId: '',
-      player: 'RustScout',
-      message: t('app.systemNotifJournalPanel'),
-      serverFrom: null,
-      serverTo: null,
-      timestamp: Date.parse('2026-09-06T00:00:00'),
-      read: false,
-    },
-  ]);
-
   const [user, setUser] = useState<SteamUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+
+  // Папки игроков: гость — localStorage, вошедший — сервер (синхронизация между устройствами)
+  const groupsApi = useGroups(user?.steamId ?? null, authLoading);
+
+  // История поиска (до 100): гость — браузер, вошедший — аккаунт
+  const [history, setHistory] = useSearchHistory(user?.steamId ?? null, authLoading);
+
+  // Колокольчик: оповещения из админ-панели + встроенная новость. Просмотренное пропадает.
+  const localNews = useMemo<LocalNews[]>(() => [
+    { id: 'local-docs-sessions-2026-12', title: 'RustScout', message: t('app.systemNotifDocsSessions'), createdAt: Date.parse('2026-12-25T00:00:00') },
+  ], [t]);
+  const announcements = useAnnouncements(localNews, user?.steamId ?? null, authLoading);
 
   useEffect(() => {
   fetch(`${API}/api/me`, { credentials: 'include' })
@@ -126,12 +150,6 @@ const App = () => {
 
   const clearTrackEvents = useCallback(() => setTrackEvents([]), []);
 
-  const clearSystemNotifications = useCallback(() => setSystemNotifications([]), []);
-  const markSystemRead = useCallback(() => {
-    setSystemNotifications((prev) =>
-      prev.some((n) => !n.read) ? prev.map((n) => ({ ...n, read: true })) : prev
-    );
-  }, []);
 
   // Карта id сервера -> имя (для читаемых записей журнала)
   useEffect(() => {
@@ -353,6 +371,25 @@ const App = () => {
     }
   }, [trackingMap]);
 
+  // Игрок, открытый в комнате «Сессии»: положить в свои карточки (если ещё нет).
+  const hasCard = (player: PlayerData) => cards.some((c) => cardKey(c) === cardKey(player)
+    || Boolean(c.bmId && player.bmId && String(c.bmId) === String(player.bmId)));
+
+  const addCardFromRoom = (player: PlayerData): 'added' | 'exists' | 'full' => {
+    if (hasCard(player)) return 'exists';
+    if (cards.length >= MAX_CARDS) return 'full';
+    setCards((prev) => (prev.length >= MAX_CARDS ? prev : [player, ...prev]));
+    return 'added';
+  };
+
+  // Отслеживание работает по карточкам (журнал, статусы) — поэтому игрок сначала попадает в них.
+  const trackFromRoom = (player: PlayerData): 'ok' | 'full' => {
+    const isTracked = (trackingMap[cardKey(player)] || 0) > 0;
+    if (!isTracked && addCardFromRoom(player) === 'full') return 'full';
+    toggleTracking(player);
+    return 'ok';
+  };
+
   const deleteCard = useCallback((steamId: string) => {
     setCards((prev) => prev.filter((c) => cardKey(c) !== steamId));
     // Снимаем с отслеживания только этого игрока — таймеры остальных не трогаем
@@ -418,10 +455,12 @@ const App = () => {
       <Navbar
         user={user}
         onOpenProfile={() => setCurrentPage('profile')}
+        onOpenAdmin={user?.isAdmin ? () => setCurrentPage('admin') : undefined}
         onSelectTab={(tab) => setCurrentPage(tab.toLocaleLowerCase())}
-        notifications={systemNotifications}
-        onClearNotifications={clearSystemNotifications}
-        onMarkAllRead={markSystemRead}
+        activeTab={currentPage}
+        notifications={announcements.items}
+        onClearNotifications={announcements.clear}
+        onMarkAllRead={announcements.markAllRead}
         authLoading={authLoading}
       />
 
@@ -442,6 +481,7 @@ const App = () => {
             isAddingCard={isAddingCard}
             setIsAddingCard={setIsAddingCard}
             onSearchDone={handleSearchDone}
+            groupsApi={groupsApi}
           />
           <SearchHistory
             isLoggedIn={!!user}
@@ -463,6 +503,10 @@ const App = () => {
           user={user}
           loading={authLoading}
           onLogout={handleLogout}
+          history={history}
+          onRepeatSearch={(item) => { setCurrentPage('search'); repeatSearch(item); }}
+          onRemoveHistory={(id) => setHistory((prev) => prev.filter((h) => h.id !== id))}
+          onClearHistory={() => setHistory([])}
         />
       )}
 
@@ -476,16 +520,32 @@ const App = () => {
       {currentPage === 'main' && (
         <MainPage
         onNavigateSearch={() => setCurrentPage('search')}
+        onNavigateDocs={() => { setCurrentPage('documentation'); window.scrollTo({ top: 0 }); }}
         />
 
       )}
 
+      {currentPage === 'admin' && user?.isAdmin && (
+        <AdminPage />
+      )}
+
       {currentPage === 'documentation' && (
-        <ComingSoon onBack={() => setCurrentPage('main')} />
+        <DocsPage onNavigate={(page) => { setCurrentPage(page); window.scrollTo({ top: 0 }); }} />
       )}
 
       {currentPage === 'session' && (
-        <ComingSoon onBack={() => setCurrentPage('main')} />
+        <SessionPage
+          user={user}
+          authLoading={authLoading}
+          cards={cards}
+          onOpenDocs={() => { setCurrentPage('documentation'); window.scrollTo({ top: 0 }); }}
+          groupsApi={groupsApi}
+          trackingMap={trackingMap}
+          trackTotalSeconds={TRACK_SECONDS}
+          trackEvents={trackEvents}
+          onToggleTracking={trackFromRoom}
+          onAddToCards={addCardFromRoom}
+        />
       )}
     </>
   );

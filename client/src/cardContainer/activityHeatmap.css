@@ -36,8 +36,9 @@
 
 .activityGrid {
   display: grid;
-  grid-template-columns: 22px repeat(7, 1fr);
-  gap: 10px;
+  /* --hm-days: сколько дней показываем (7 по умолчанию, из месячного календаря — 1..14) */
+  grid-template-columns: 22px repeat(var(--hm-days, 7), minmax(0, 1fr));
+  gap: var(--hm-gap, 10px);
 }
 
 .activityHourLabel {

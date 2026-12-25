@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import logo from '../resource/rustScoutLogo.png';
 import './navbar.css';
 import { BiArchive } from 'react-icons/bi';
@@ -24,27 +24,47 @@ const MENU_ICONS: Record<string, React.ReactNode> = {
   roadmap: <LuSignpost />,
 };
 
+// Светлый фон значка (жёлтый, белый…) — цифра тёмная, иначе её не видно
+function isLight(hex: string): boolean {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return 0.299 * r + 0.587 * g + 0.114 * b > 165;
+}
+
 interface NavbarProps {
   user?: SteamUser | null;
   onOpenProfile?: () => void;
+  // Есть только у админов — шестерёнка открывает админ-панель.
+  onOpenAdmin?: () => void;
   onSelectTab?: (tab: string) => void;
   notifications?: NotifEvent[];
   onClearNotifications?: () => void;
   onMarkAllRead?: () => void;
+  // Колокольчик закрыли — прочитанные оповещения убираются.
+  onNotifClose?: () => void;
   authLoading?: boolean;
+  // Текущая страница из App — чтобы точка меню следовала за переходами,
+  // сделанными не из навбара (кнопки на главной, в документации и т.п.).
+  activeTab?: string;
 }
 
 const Navbar = ({
   user,
   onOpenProfile,
+  onOpenAdmin,
   onSelectTab,
   notifications = [],
   onClearNotifications,
   onMarkAllRead,
+  onNotifClose,
   authLoading,
+  activeTab: activeTabProp,
 }: NavbarProps) => {
   const { t, lang, setLang } = useLang();
-  const [activeTab, setActiveTab] = useState('search');
+  const [localTab, setActiveTab] = useState('search');
+  const activeTab = activeTabProp ?? localTab;
   const [isNotifOpen, setNotifOpen] = useState(false);
   const [, forceTick] = useState(0);
   const notifRef = useRef<HTMLDivElement>(null);
@@ -55,6 +75,10 @@ const Navbar = ({
   const [trackBounds, setTrackBounds] = useState<{ left: number; width: number } | null>(null);
 
   const unreadCount = notifications.reduce((acc, n) => (n.read ? acc : acc + 1), 0);
+  // Значок горит цветом самого свежего непрочитанного оповещения
+  const newestUnread = notifications.find((n) => !n.read);
+  const badgeColor = newestUnread ? newestUnread.color ?? NOTIF_META[newestUnread.type].color : undefined;
+  const badgeText = badgeColor && isLight(badgeColor) ? '#0a0a0b' : '#fff';
 
   // Закрытие меню по клику вне него
   useEffect(() => {
@@ -62,11 +86,12 @@ const Navbar = ({
     const handleClickOutside = (event: MouseEvent) => {
       if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
         setNotifOpen(false);
+        onNotifClose?.();
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isNotifOpen]);
+  }, [isNotifOpen, onNotifClose]);
 
   // Пока меню открыто — обновляем относительное время
   useEffect(() => {
@@ -107,11 +132,13 @@ const Navbar = ({
   }, [activeTab]);
 
   const toggleNotif = () => {
-    setNotifOpen((open) => {
-      const next = !open;
-      if (next && unreadCount > 0) onMarkAllRead?.();
-      return next;
-    });
+    if (isNotifOpen) {
+      setNotifOpen(false);
+      onNotifClose?.();
+    } else {
+      setNotifOpen(true);
+      if (unreadCount > 0) onMarkAllRead?.();
+    }
   };
 
   return (
@@ -171,7 +198,10 @@ const Navbar = ({
             >
               <BiArchive className="iconBi"/>
               {unreadCount > 0 && (
-                <span className="notificationBadge">
+                <span
+                  className="notificationBadge"
+                  style={badgeColor ? { backgroundColor: badgeColor, color: badgeText, boxShadow: `0 0 7px ${badgeColor}` } : undefined}
+                >
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
@@ -202,16 +232,18 @@ const Navbar = ({
                   ) : (
                     notifications.map((n) => {
                       const meta = NOTIF_META[n.type];
+                      const color = n.color ?? meta.color;
                       return (
                         <div
                           key={n.id}
                           className={`notifItem ${n.read ? '' : 'unread'}`}
+                          style={{ '--n-color': color } as CSSProperties}
                         >
                           <span
                             className="notifIndicator"
                             style={{
-                              background: meta.color,
-                              boxShadow: `0 0 6px ${meta.color}`,
+                              background: color,
+                              boxShadow: n.read ? 'none' : `0 0 6px ${color}`,
                             }}
                           />
                           <div className="notifContent">
@@ -224,7 +256,7 @@ const Navbar = ({
                             <p className="notifMsg">
                               <span
                                 className="notifTag"
-                                style={{ color: meta.color }}
+                                style={{ color }}
                               >
                                 {meta.glyph} {t(`notifTypes.${n.type}`)}
                               </span>{' '}
@@ -240,7 +272,13 @@ const Navbar = ({
             )}
           </div>
           
-          <GoGear className="icon" />
+          {onOpenAdmin ? (
+            <button type="button" className="navAdminBtn" onClick={onOpenAdmin} title="Admin" aria-label="Admin panel">
+              <GoGear className="icon" />
+            </button>
+          ) : (
+            <GoGear className="icon" />
+          )}
           {authLoading ? (
             <span className="navAvatarSkeleton"/>
           ) : user ? (

@@ -19,6 +19,7 @@ interface NewsEntry {
 }
 
 const NEWS_FEED: NewsEntry[] = [
+  { date: '2026-12-25', ru: 'Добавил документацию, сессии — общие комнаты для поиска с друзьями, поиск по клановой приписке и папки для групп игроков.', en: 'Added docs, sessions (shared rooms for searching with friends), clan tag search, and folders for player groups.' },
   // { date: '2026-10-25', ru: 'Добавил мультиязычность сайта.', en: 'Added multi-language support to the site.' },
 
   { date: '2026-10-25', ru: 'Исправление некоторых UI багов, улучшение мобильной версии сайта, добавлена смена языка.', en: 'Fixed some UI bugs, improved mobile version of the website, added a language change'},

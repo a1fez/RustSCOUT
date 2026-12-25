@@ -6,6 +6,7 @@ import { useLang } from '../../i18n/LanguageContext';
 
 interface MainPageProps {
   onNavigateSearch?: () => void;
+  onNavigateDocs?: () => void;
 }
 
 // q/a текста здесь больше нет — переводятся через t(`mainPage.faq.<id>.q`) при рендере,
@@ -30,7 +31,7 @@ const FEATURES = [
   { id: 'serverHistory', index: 'III' },
 ] as const;
 
-export const MainPage: React.FC<MainPageProps> = ({ onNavigateSearch }) => {
+export const MainPage: React.FC<MainPageProps> = ({ onNavigateSearch, onNavigateDocs }) => {
   const { t } = useLang();
 
   return (
@@ -56,6 +57,11 @@ export const MainPage: React.FC<MainPageProps> = ({ onNavigateSearch }) => {
               <button className="actionLink actionLink--primary" onClick={onNavigateSearch} type="button">
                 {t('mainPage.ctaSearch')} <span className="actionArrow">→</span>
               </button>
+              {onNavigateDocs && (
+                <button className="actionLink" onClick={onNavigateDocs} type="button">
+                  {t('mainPage.ctaDocs')}
+                </button>
+              )}
             </div>
           </div>
         </div>

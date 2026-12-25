@@ -19,6 +19,11 @@ const ModalSandbox = import.meta.env.DEV
   : null
 const isSandboxRoute = ModalSandbox !== null && window.location.hash === '#modal-sandbox'
 
+// Плашка демо-режима (мок-бэкенд в браузере) — тоже только в `npm run dev`.
+const DemoToggle = import.meta.env.DEV
+  ? lazy(() => import('./dev/demoToggle').then((m) => ({ default: m.DemoToggle })))
+  : null
+
 // Маршрут выбирается один раз при загрузке — при ручной смене хэша перезагружаем страницу
 window.addEventListener('hashchange', () => window.location.reload())
 
@@ -28,10 +33,26 @@ const page = isStatsRoute
   ? <Suspense fallback={null}><ModalSandbox /></Suspense>
   : <App />
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <LanguageProvider>
-      {page}
-    </LanguageProvider>
-  </StrictMode>,
-)
+async function boot() {
+  // Демо-режим: подменяем fetch ДО первого рендера, чтобы приложение сразу
+  // получило мок-пользователя, моки комнат, папок и админки.
+  // ?demo=1 в адресе — включить демо без кнопки (удобно для ссылок и скриншотов)
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('demo') === '1') {
+    localStorage.setItem('rustscout_demo', '1')
+  }
+  if (import.meta.env.DEV && (await import('./dev/demo')).isDemoOn()) {
+    const { installMockApi } = await import('./dev/mockApi')
+    installMockApi()
+  }
+
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <LanguageProvider>
+        {page}
+        {DemoToggle && <Suspense fallback={null}><DemoToggle /></Suspense>}
+      </LanguageProvider>
+    </StrictMode>,
+  )
+}
+
+boot()

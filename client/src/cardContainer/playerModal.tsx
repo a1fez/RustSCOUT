@@ -2,25 +2,37 @@ import React, { useState, useEffect } from "react";
 import{ cardKey, type PlayerData, type ActivityDay } from "./player";
 import type { NotifEvent } from "../notifications/notification";
 import { TrackJournal } from "../tracking/trackJournal";
-import { LuInfo }  from "react-icons/lu";
+import { LuInfo, LuPlus, LuCheck, LuLayoutGrid }  from "react-icons/lu";
 import { PlayerAvatar } from "../playerAvatar/playerAvatar";
 import { CustomTooltip } from "./customToolTip";
 import { ActivityHeatmap } from "./activityHeatmap";
+import { ActivityMonth } from "./activityMonth";
 import { fetchActivity } from "./activityApi";
 import { useLang } from "../i18n/LanguageContext";
+import { groupHas, type PlayerGroup } from "../groups/groups";
 import "./modalMenuInfo.css";
 
 
 interface PlayerModalProps {
     player: PlayerData;
     onClose: () => void;
-    onDelete: (steamId: string) => void;
+    /** Нет — кнопки «Удалить карточку» нет (например, игрок открыт из комнаты). */
+    onDelete?: (steamId: string) => void;
     isTracking: boolean;
     trackingTimer: number;
     /** Полная длительность окна отслеживания (сек) — от неё считается кольцо/подпись. */
     trackTotalSeconds?: number;
     onToggleTracking: (player: PlayerData) => void;
     trackEvents?: NotifEvent[];
+    /** Папки: игрок добавляется/убирается кликом по чипу. */
+    groups?: PlayerGroup[];
+    onToggleGroup?: (groupId: string) => void;
+    /** Создать папку прямо из модалки — игрок сразу попадает в неё. */
+    onCreateGroup?: (name: string) => void;
+    canCreateGroup?: boolean;
+    /** Из комнаты: добавить игрока в свои карточки. */
+    onAddToCards?: () => void;
+    inCards?: boolean;
 }
 
 const RING_CIRCUMFERENCE = 94.25; // 2πr при r=15
@@ -34,13 +46,21 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
     trackTotalSeconds = 300,
     onToggleTracking,
     trackEvents = [],
+    groups = [],
+    onToggleGroup,
+    onCreateGroup,
+    canCreateGroup = true,
+    onAddToCards,
+    inCards = false,
 }) => {
     const { t } = useLang();
     const [activeTab, setActiveTab] = useState<'main' | 'activity' | 'servers' | 'names'>('main');
     const [copied, setCopied] = useState<boolean>(false);
+    const [newFolder, setNewFolder] = useState<string | null>(null); // null — поле создания закрыто
     const [nameSearch, setNameSearch] = useState<string>('');
     const [activity, setActivity] = useState<ActivityDay[] | null>(player.activity ?? null)
     const [activityStatus, setActivityStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+    const [activityRange, setActivityRange] = useState<7 | 30>(7);
     // Доля оставшегося времени в [0..1]. Без клэмпа кольцо «прокручивалось»
     // много раз, когда знаменатель (был захардкожен 300с) не совпадал с реальным окном.
     const totalSec = trackTotalSeconds > 0 ? trackTotalSeconds : 1;
@@ -281,6 +301,56 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                 )}
               </div>
 
+              {/* Папки */}
+              {onToggleGroup && (groups.length > 0 || onCreateGroup) && (
+                <div className="modalFolders">
+                  <span className="modalFoldersLabel">{t('groups.inFolders')}</span>
+                  <div className="modalFolderChips">
+                    {groups.map((g) => {
+                      const on = groupHas(g, player);
+                      return (
+                        <button
+                          key={g.id}
+                          type="button"
+                          className={`modalFolderChip ${on ? 'isOn' : ''}`}
+                          style={{ '--folder-color': g.color } as React.CSSProperties}
+                          onClick={() => onToggleGroup(g.id)}
+                          aria-pressed={on}
+                        >
+                          <span className="modalFolderDot" />
+                          {g.name}
+                        </button>
+                      );
+                    })}
+                    {onCreateGroup && canCreateGroup && (newFolder === null ? (
+                      <button type="button" className="modalFolderChip isNew" onClick={() => setNewFolder('')}>
+                        <LuPlus /> {t('groups.newFolder')}
+                      </button>
+                    ) : (
+                      <form
+                        className="modalFolderForm"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          if (!newFolder.trim()) return;
+                          onCreateGroup(newFolder.trim());
+                          setNewFolder(null);
+                        }}
+                      >
+                        <input
+                          autoFocus
+                          value={newFolder}
+                          maxLength={32}
+                          placeholder={t('groups.namePlaceholder')}
+                          onChange={(e) => setNewFolder(e.target.value)}
+                          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setNewFolder(null); } }}
+                        />
+                        <button type="submit" aria-label={t('groups.save')} disabled={!newFolder.trim()}><LuCheck /></button>
+                      </form>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Действия */}
               <div className="actions">
                 {player.steamId && (
@@ -309,21 +379,34 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                   BattleMetrics ↗
                 </a>
 
-                <button
-                  className="deleteCard"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete(cardKey(player));
-                    onClose();
-                  }}
-                >
-                  {t('playerModal.deleteCard')}
-                </button>
+                {onAddToCards && (
+                  <button
+                    type="button"
+                    className="actionBtn secondary modalToCards"
+                    disabled={inCards}
+                    onClick={onAddToCards}
+                  >
+                    {inCards ? <LuCheck /> : <LuLayoutGrid />} {inCards ? t('playerModal.inCards') : t('playerModal.addToCards')}
+                  </button>
+                )}
+
+                {onDelete && (
+                  <button
+                    className="deleteCard"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDelete(cardKey(player));
+                      onClose();
+                    }}
+                  >
+                    {t('playerModal.deleteCard')}
+                  </button>
+                )}
               </div>
             </div>
           )}
 
-          {/* Вкладка: Активность по часам за неделю */}
+          {/* Вкладка: Активность — неделя по часам или месяц по дням */}
           {activeTab === 'activity' && (
             <div className="tabPane activityPane">
               {activityStatus === 'loading' ? (
@@ -331,7 +414,25 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
               ) : activityStatus === 'error' ? (
                 <p className="emptyText">{t('playerModal.activityError')}</p>
               ) : activity && activity.length > 0 ? (
-                <ActivityHeatmap days={activity} />
+                <>
+                  <div className="activityRange" role="tablist">
+                    {([7, 30] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        role="tab"
+                        aria-selected={activityRange === r}
+                        className={activityRange === r ? 'isActive' : ''}
+                        onClick={() => setActivityRange(r)}
+                      >
+                        {t('activityMonth.range', { n: r })}
+                      </button>
+                    ))}
+                  </div>
+                  {activityRange === 7
+                    ? <ActivityHeatmap days={activity.slice(-7)} />
+                    : <ActivityMonth days={activity} />}
+                </>
               ) : (
                 <p className="emptyText">{t('playerModal.activityEmpty')}</p>
               )}

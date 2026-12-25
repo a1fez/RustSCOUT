@@ -11,17 +11,19 @@ const isoDay = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** 7 дней активности: вечерний прайм, по выходным ещё и днём. */
-export function mockActivity(seed = 42): ActivityDay[] {
+export function mockActivity(seed = 42, days = 7): ActivityDay[] {
     const rand = rng(seed);
     const today = new Date();
-    return Array.from({ length: 7 }, (_, i) => {
-        const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (6 - i));
+    return Array.from({ length: days }, (_, i) => {
+        const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (days - 1 - i));
+        // На длинном периоде бывают дни без игры — как у живых игроков
+        const dayOff = days > 7 && rand() < 0.22;
         const weekend = date.getDay() === 0 || date.getDay() === 6;
         const hours = Array.from({ length: 24 }, (_, h) => {
             const evening = h >= 18 && h <= 23;
             const night = h <= 2;
             const day = weekend && h >= 12 && h < 18;
-            const chance = evening ? 0.85 : night ? 0.5 : day ? 0.6 : 0.05;
+            const chance = dayOff ? 0 : evening ? 0.85 : night ? 0.5 : day ? 0.6 : 0.05;
             return rand() < chance ? Math.round(10 + rand() * 50) : 0;
         });
         return { date: isoDay(date), hours };

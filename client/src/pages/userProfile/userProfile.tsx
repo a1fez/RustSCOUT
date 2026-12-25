@@ -18,6 +18,8 @@ import { NOTIF_META } from '../../notifications/notification';
 import type { NotifType } from '../../notifications/notification';
 import { PlayerAvatar } from '../../playerAvatar/playerAvatar';
 import { useLang } from '../../i18n/LanguageContext';
+import { SearchHistory, type SearchHistoryItem } from '../../searchHistory/searchHistory';
+import { HISTORY_LIMIT } from '../../searchHistory/historyStorage';
 
 type Section = 'profile' | 'friends' | 'history' | 'notifications' | 'rustplus' | 'subscription';
 
@@ -31,6 +33,7 @@ const MOCK_USER = {
   profileUrl: 'https://steamcommunity.com/profiles/76561198000000000',
   linkedAt: '04.10.2026',
   plan: 'FREE',
+  isAdmin: false as boolean | undefined, // приходит из /api/me
 };
 
 export type SteamUser = typeof MOCK_USER;
@@ -140,9 +143,15 @@ interface UserProfileProps {
   user: SteamUser | null;
   loading: boolean;
   onLogout?: () => void;
+  history?: SearchHistoryItem[];
+  onRepeatSearch?: (item: SearchHistoryItem) => void;
+  onRemoveHistory?: (id: string) => void;
+  onClearHistory?: () => void;
 }
 
-export const UserProfile: React.FC<UserProfileProps> = ({ user, loading, onLogout }) => {
+export const UserProfile: React.FC<UserProfileProps> = ({
+  user, loading, onLogout, history = [], onRepeatSearch, onRemoveHistory, onClearHistory,
+}) => {
   const [activeSection, setActiveSection] = useState<Section>('profile');
   const [copied, setCopied] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -153,6 +162,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, loading, onLogou
     online: true,
     offline: false,
     update: true,
+    info: true,
+    alert: true,
   });
   const { t } = useLang();
 
@@ -278,10 +289,16 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, loading, onLogou
           {activeSection === 'history' && (
             <div className="contentPane">
               <h2 className="paneTitle">{t('profile.historyTitle')}</h2>
-              <div className="paneSoon">
-                <span className="paneSoonText">{t('profile.inDevelopment')}</span>
-                <span className="paneSoonHint">{t('profile.comingSoon')}</span>
-              </div>
+              <p className="paneHint">{t('profile.historyHint')}</p>
+              <SearchHistory
+                variant="full"
+                isLoggedIn
+                limit={HISTORY_LIMIT}
+                items={history}
+                onRepeat={(item) => onRepeatSearch?.(item)}
+                onRemove={(id) => onRemoveHistory?.(id)}
+                onClear={() => onClearHistory?.()}
+              />
             </div>
           )}
 

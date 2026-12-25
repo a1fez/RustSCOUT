@@ -6,11 +6,14 @@ import type { SearchMode } from '../search/searchModes';
 import { TrackJournal } from '../tracking/trackJournal';
 import type { NotifEvent } from '../notifications/notification';
 import { useLang } from '../i18n/LanguageContext';
+import { GroupsBar } from '../groups/groupsBar';
+import { groupHas, isSamePlayer, memberFromPlayer, MAX_GROUPS, type GroupMember, type GroupsApi } from '../groups/groups';
+import { LuDownload, LuX } from 'react-icons/lu';
 import './cardContainer.css';
 
 const API = '';
 const TRACK_SECONDS = 6000; // для кольцевого прогресса на карточке
-const MAX_CARDS = 20;       // максимум карточек одновременно
+export const MAX_CARDS = 20; // максимум карточек одновременно
 
 export interface SearchData {
   steamId?: string;
@@ -37,6 +40,7 @@ interface CardContainerProps {
   isAddingCard: boolean;
   setIsAddingCard: React.Dispatch<React.SetStateAction<boolean>>;
   onSearchDone: (search: SearchData, player: PlayerData | null) => void; // запись в историю
+  groupsApi: GroupsApi;
 }
 
 const CardContainer = ({
@@ -52,11 +56,30 @@ const CardContainer = ({
   onClearTrackEvents,
   isAddingCard,
   setIsAddingCard,
-  onSearchDone
+  onSearchDone,
+  groupsApi,
 }: CardContainerProps) => {
   const { t } = useLang();
 
   const [selectedPlayer, setSelectedPlayer] = useState<PlayerData | null>(null);
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
+  const activeGroup = groupsApi.groups.find((g) => g.id === activeGroupId) ?? null;
+  const visibleCards = activeGroup ? cards.filter((c) => groupHas(activeGroup, c)) : cards;
+  // Участники открытой папки без карточки — показываем заглушкой, данные по клику «Запросить»
+  const stubs = activeGroup ? activeGroup.members.filter((m) => !cards.some((c) => isSamePlayer(m, c))) : [];
+  const [requestingKey, setRequestingKey] = useState<string | null>(null);
+  useEffect(() => { if (!isAddingCard) setRequestingKey(null); }, [isAddingCard]);
+
+  // Один игрок — обычный поиск, тот же лимит, что и у ручного поиска. Никаких пакетных запросов.
+  const requestMember = (m: GroupMember) => {
+    if (isAddingCard) return;
+    if (cards.length >= MAX_CARDS) { setSearchError('card_limit'); return; }
+    setSearchError(null);
+    setRequestingKey(m.key);
+    setSearchQuery(m.bmId
+      ? { bmId: m.bmId, mode: 'bm', query: m.bmId, timestamp: Date.now() }
+      : { steamId: m.steamId!, mode: 'steam', query: m.steamId!, timestamp: Date.now() });
+  };
 
   const formatTimer = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -139,6 +162,14 @@ const CardContainer = ({
       <div className="cardWrapper">
         <div className="cardLayout">
           <div className="cardMain">
+            {/* Папки и сетка карточек — один блок: полоса папок всегда ровно по ширине зоны игроков */}
+            <div className="cardZone">
+            <GroupsBar
+              api={groupsApi}
+              cards={cards}
+              active={activeGroup ? activeGroup.id : null}
+              onSelect={setActiveGroupId}
+            />
             <div className="cardContainer">
           <span
             className={`cardCount ${cardCount >= MAX_CARDS ? 'full' : ''}`}
@@ -147,7 +178,7 @@ const CardContainer = ({
             {cardCount}/{MAX_CARDS}
           </span>
 
-          {isAddingCard && (
+          {isAddingCard && !requestingKey && (
             <div className="card skeletonCard">
               <div className="cardImage skeletonImage skeletonShimmer" />
               <div className="cardInfo skeletonInfo">
@@ -157,7 +188,8 @@ const CardContainer = ({
             </div>
           )}
 
-          {cards.map((player) => {
+          {visibleCards.map((player) => {
+            const folders = groupsApi.groupsOf(player);
             const playerTimer = trackingMap[cardKey(player)] || 0;
             const isTracked = playerTimer > 0;
 
@@ -217,6 +249,12 @@ const CardContainer = ({
                   </div>
                 </div>
 
+                {folders.length > 0 && (
+                  <span className="cardFolders" title={folders.map((g) => g.name).join(', ')}>
+                    {folders.slice(0, 4).map((g) => <span key={g.id} style={{ background: g.color }} />)}
+                  </span>
+                )}
+
                 {isTracked && (
                   <div className="cardCircularTimer" title={t('playerModal.trackingLabel', { time: formatTimer(playerTimer) })}>
                     <svg className="cardTimerSvg" viewBox="0 0 36 36">
@@ -239,9 +277,44 @@ const CardContainer = ({
             );
           })}
 
-          {!isAddingCard && cards.length === 0 && (
+          {activeGroup && stubs.map((m) => {
+            const busy = requestingKey === m.key;
+            return (
+              <div
+                key={`stub-${m.key}`}
+                className={`card cardStub ${busy ? 'isBusy' : ''}`}
+                role="button"
+                tabIndex={0}
+                onClick={() => requestMember(m)}
+                onKeyDown={(e) => { if (e.key === 'Enter') requestMember(m); }}
+                title={t('groups.requestTitle')}
+              >
+                <div className="cardImage">
+                  <PlayerAvatar src={m.avatar} alt={m.name} />
+                </div>
+                <div className="cardInfo">
+                  <p className="cardPlayerName">{m.name}</p>
+                  <span className="cardStubAction">
+                    <LuDownload /> {busy ? t('groups.requesting') : t('groups.request')}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="cardStubRemove"
+                  onClick={(e) => { e.stopPropagation(); groupsApi.removeMember(activeGroup.id, m.key); }}
+                  aria-label={t('groups.removeFromFolder')}
+                  title={t('groups.removeFromFolder')}
+                >
+                  <LuX />
+                </button>
+              </div>
+            );
+          })}
+
+          {!isAddingCard && cards.length === 0 && stubs.length === 0 && (!activeGroup || activeGroup.members.length === 0) && (
             <p className="cardEmpty">{t('cardContainer.emptyHint')}</p>
           )}
+            </div>
             </div>
           </div>
 
@@ -261,6 +334,10 @@ const CardContainer = ({
           trackTotalSeconds={TRACK_SECONDS}
           onToggleTracking={onToggleTracking}
           trackEvents={trackEvents.filter((e) => e.steamId === cardKey(activePlayer))}
+          groups={groupsApi.groups}
+          onToggleGroup={(id) => groupsApi.togglePlayer(id, activePlayer)}
+          onCreateGroup={(name) => groupsApi.createGroup(name, [memberFromPlayer(activePlayer)])}
+          canCreateGroup={groupsApi.groups.length < MAX_GROUPS}
         />
       )}
     </>

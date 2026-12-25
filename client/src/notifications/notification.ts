@@ -1,6 +1,7 @@
 // Журнал событий отслеживания игроков.
 
-export type NotifType = 'left' | 'switched' | 'returned' | 'online' | 'offline' | 'update';
+// info / alert / update — оповещения от администрации и новости сайта (колокольчик).
+export type NotifType = 'left' | 'switched' | 'returned' | 'online' | 'offline' | 'update' | 'info' | 'alert';
 
 export interface NotifEvent {
   id: string;
@@ -12,6 +13,7 @@ export interface NotifEvent {
   serverTo?: string | null;
   timestamp: number;
   read: boolean;
+  color?: string;                 // свой цвет (оповещения из админки); иначе — цвет типа
 }
 
 // То, что передаётся в addNotification (id/timestamp/read проставляются в App).
@@ -27,6 +29,8 @@ export const NOTIF_META: Record<NotifType, { color: string; glyph: string }> = {
   online:   { color: '#22c55e', glyph: '▲' },
   offline:  { color: '#71717a', glyph: '▼' },
   update:   { color: '#8b5cf6', glyph: '✦' },
+  info:     { color: '#38bdf8', glyph: 'ℹ' },
+  alert:    { color: '#f59e0b', glyph: '⚠' },
 };
 
 // События, которые сопровождаются звуком.

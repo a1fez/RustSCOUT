@@ -41,6 +41,12 @@ const playerRoutes = require('./routes/playerRoutes.js');
 const statsRoutes = require('./routes/statsRoute.js');
 const liveStatsRoutePlayers = require('./routes/liveStatsRoutePlayers.js')
 const nameSearchRoute = require('./routes/nameSearchRoute.js');
+const sessionRoutes = require('./routes/sessionRoutes.js');
+const groupsRoute = require('./routes/groupsRoute.js');
+const historyRoute = require('./routes/historyRoute.js');
+const announcementsRoute = require('./routes/announcementsRoute.js');
+const { router: adminRoutes, isAdmin } = require('./routes/adminRoutes.js');
+const { requestLogMiddleware } = require('./service/requestLog.js');
 const { analyticsMiddleware } = require('./service/analytics.js');
 
 const app = express();
@@ -65,13 +71,14 @@ app.use(
     resave: false,
     saveUninitialized: false,
     secret: process.env.SESSION_SECRET,
-    cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 1}
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      // В проде за HTTPS-прокси (trust proxy выставлен выше) cookie уходит только по HTTPS.
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 1000 * 60 * 60 * 1,
+    }
 }))
-
-app.get('/api/session-test', (req, res) => {
-  req.session.visits = (req.session.visits || 0) + 1;
-  res.json({ visits: req.session.visits });
-});
 
 // Middlewares
 app.use(cors({
@@ -80,7 +87,13 @@ app.use(cors({
 }));
 app.use(express.json());
 
+// Passport — сразу после сессии, чтобы req.user был известен всем роутам
+// (и журналу запросов админки: видно, какой пользователь сделал запрос).
+app.use(passport.initialize());
+app.use(passport.session());
 
+// Журнал запросов для админ-панели (кто, откуда, куда)
+app.use(requestLogMiddleware);
 
 // Аналитика посещаемости (считает все запросы к API, кроме самого /api/stats)
 app.use(analyticsMiddleware);
@@ -96,13 +109,18 @@ app.use('/api', serverRoutes);
 app.use('/api', playerRoutes(redisClient));
 
 app.use('/api/players/search', searchRateLimit(redisClient, { name: 'suggest', limit: 120}));
+app.use('/api/players/clan', searchRateLimit(redisClient, { name: 'clan', limit: 20 }));
 app.use('/api', nameSearchRoute);
 
-// Passport Auth Steam
-app.use(passport.initialize());
-app.use(passport.session());
 
-
+// Комнаты «Сессии», папки пользователя и админка — всем нужен req.user
+app.use('/api', sessionRoutes(redisClient));
+app.use('/api', groupsRoute);
+app.use('/api', historyRoute);
+app.use('/api/announcements/seen', searchRateLimit(redisClient, { name: 'ann_seen', limit: 30 }));
+app.use('/api/announcements/clear', searchRateLimit(redisClient, { name: 'ann_seen', limit: 30 }));
+app.use('/api', announcementsRoute);
+app.use('/api', adminRoutes);
 
 app.get('/api/auth/steam', passport.authenticate('steam'));
 
@@ -132,6 +150,7 @@ app.get('/api/me', (req, res) => {
     profileUrl: 'https://steamcommunity.com/profiles/' + req.user.steamId,
     linkedAt: new Date(req.user.createdAt).toLocaleDateString('ru-Ru'),
     plan: 'FREE',
+    isAdmin: isAdmin(req.user),
   })
 })
 

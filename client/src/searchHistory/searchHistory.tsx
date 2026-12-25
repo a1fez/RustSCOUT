@@ -1,4 +1,5 @@
-import { LuHistory, LuRotateCw, LuX } from 'react-icons/lu';
+import { useMemo, useState } from 'react';
+import { LuHistory, LuRotateCw, LuSearch, LuX } from 'react-icons/lu';
 import type { SearchMode } from '../search/searchModes';
 import { PlayerAvatar } from '../playerAvatar/playerAvatar';
 import { useLang } from '../i18n/LanguageContext';
@@ -23,13 +24,41 @@ interface SearchHistoryProps {
   onRepeat: (item: SearchHistoryItem) => void;
   onRemove: (id: string) => void;
   onClear: () => void;
+  // full — профиль: вся история (до 100), поиск, фильтры и разбивка по дням
+  variant?: 'compact' | 'full';
+  limit?: number;
 }
 
-export const SearchHistory = ({ isLoggedIn = false, items, onRepeat, onRemove, onClear }: SearchHistoryProps) => {
-  const { t } = useLang();
+type FoundFilter = 'all' | 'found' | 'notFound';
+
+const dayKey = (ms: number) => new Date(ms).toDateString();
+
+export const SearchHistory = ({ isLoggedIn = false, items, onRepeat, onRemove, onClear, variant = 'compact', limit }: SearchHistoryProps) => {
+  const { t, lang } = useLang();
+  const full = variant === 'full';
+  const [q, setQ] = useState('');
+  const [found, setFound] = useState<FoundFilter>('all');
+
+  const visible = useMemo(() => {
+    if (!full) return items;
+    const needle = q.trim().toLowerCase();
+    return items.filter((it) =>
+      (found === 'all' || (found === 'found') === it.found)
+      && (!needle || it.query.toLowerCase().includes(needle)
+        || (it.playerName ?? '').toLowerCase().includes(needle)
+        || (it.serverName ?? '').toLowerCase().includes(needle)));
+  }, [items, full, q, found]);
+
+  const dayLabel = (ms: number) => {
+    const today = new Date();
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+    if (dayKey(ms) === today.toDateString()) return t('searchHistory.today');
+    if (dayKey(ms) === yesterday.toDateString()) return t('searchHistory.yesterday');
+    return new Date(ms).toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+  };
 
   // bm/steam уже на английском, не завязаны на язык — только 'ник' переводится.
-  const modeLabel: Record<SearchMode, string> = { bm: 'BM', steam: 'STEAM', nick: t('searchHistory.modeNick') };
+  const modeLabel: Record<SearchMode, string> = { bm: 'BM', steam: 'STEAM', nick: t('searchHistory.modeNick'), clan: t('searchHistory.modeClan') };
 
   const timeAgo = (ms: number) => {
     const min = Math.round((Date.now() - ms) / 60_000);
@@ -41,26 +70,51 @@ export const SearchHistory = ({ isLoggedIn = false, items, onRepeat, onRemove, o
   };
 
   return (
-    <section className="historyWrapper">
+    <section className={`historyWrapper ${full ? 'isFull' : ''}`}>
       <div className="history">
         <header className="historyHeader">
           <span className="historyTitle">
             <LuHistory /> {t('searchHistory.title')}
-            <span className="historyCount">{items.length}</span>
+            <span className="historyCount">{full && limit ? `${items.length} / ${limit}` : items.length}</span>
           </span>
           <button type="button" className="historyClearBtn" disabled={items.length === 0} onClick={onClear}>
             {t('searchHistory.clear')}
           </button>
         </header>
 
+        {full && items.length > 0 && (
+          <div className="historyFilters">
+            <label className="historySearch">
+              <LuSearch aria-hidden="true" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('searchHistory.filterPh')} spellCheck={false} />
+              {q && <button type="button" onClick={() => setQ('')} aria-label="clear"><LuX /></button>}
+            </label>
+            <div className="historySegmented">
+              {(['all', 'found', 'notFound'] as const).map((f) => (
+                <button key={f} type="button" className={found === f ? 'isActive' : ''} onClick={() => setFound(f)}>
+                  {t(`searchHistory.filter_${f}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {items.length === 0 ? (
           <div className="historyEmpty">
             <p>{t('searchHistory.emptyHint')}</p>
           </div>
+        ) : visible.length === 0 ? (
+          <div className="historyEmpty">
+            <p>{t('searchHistory.noMatches')}</p>
+          </div>
         ) : (
           <ul className="historyList">
-            {items.map((item) => (
-              <li key={item.id} className={`historyRow ${item.found ? '' : 'notFound'}`}>
+            {visible.map((item, i) => (
+              <li key={item.id} className="historyEntry">
+              {full && (i === 0 || dayKey(visible[i - 1].searchedAt) !== dayKey(item.searchedAt)) && (
+                <div className="historyDay">{dayLabel(item.searchedAt)}</div>
+              )}
+              <div className={`historyRow ${item.found ? '' : 'notFound'}`}>
                 <div className="historyAvatar">
                   <PlayerAvatar src={item.avatar} />
                 </div>
@@ -91,6 +145,7 @@ export const SearchHistory = ({ isLoggedIn = false, items, onRepeat, onRemove, o
                     <LuX />
                   </button>
                 </div>
+              </div>
               </li>
             ))}
           </ul>
